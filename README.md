@@ -57,7 +57,7 @@ npm run dev
    npx wrangler secret put FOLLCH_API_KEY
    ```
 
-   Jangan masukkan nilai secret ke `index.html`, `.dev.vars.example`, atau GitHub. `wrangler.jsonc` sudah menandai `FOLLCH_API_KEY` dan `SERPER_API_KEY` sebagai secret wajib agar proses deploy memberikan error jelas jika keduanya belum tersedia.
+   Jangan masukkan nilai secret ke `index.html`, `.dev.vars.example`, atau GitHub. Simpan secret melalui Cloudflare Workers Settings atau `npx wrangler secret put`; jangan pernah mengirim nilainya melalui chat atau memasukkannya ke GitHub.
 
 5. Deploy ke Worker bernama `rfht-preset` (sesuai alamat `rfht-preset.<akun>.workers.dev`):
 
@@ -81,41 +81,73 @@ const RFHT_CONFIG = {
 
 Isi URL yang sudah kamu siapkan. Contoh: `discord: "https://discord.gg/INVITE"`. Link yang masih kosong akan ditandai sebagai belum dikonfigurasi, bukan diarahkan ke URL palsu. Setelah mengedit `index.html`, jalankan `npm run build:worker` atau `npm run deploy` agar Worker ikut diperbarui.
 
-## Status fitur pada versi ini
+## Fitur versi AI + Media Studio
 
-### Sudah bisa digunakan di browser
+### CV & Makalah
 
-- Navigasi terpisah untuk semua 15 tools/layanan.
-- Pencarian katalog tools di beranda.
-- AM Preset Finder berbasis link TikTok melalui `/api/find`, termasuk ekstraksi URL `.xml` yang tertulis pada konten video.
-- Pencarian judul lagu / potongan lirik melalui Serper, jika `SERPER_API_KEY` dipasang.
-- TikTok Downloader MP4 standar, HD (jika tersedia dan `SECRET` sudah dipasang), serta MP3 melalui Worker.
-- CV dan kerangka makalah; hasil dapat diunduh sebagai HTML atau dicetak / disimpan menjadi PDF dari browser.
-- AI Skill Tools menyediakan paket Agent Skills mandiri dalam ZIP, masing-masing berisi `SKILL.md` dengan YAML frontmatter serta file referensi pendukung. Paket dapat diunggah ke aplikasi AI yang mendukung impor skill atau diekstrak ke direktori skills milik coding agent yang kompatibel.
+- Membuat dokumen CV dan makalah dari form.
+- Mengunduh dokumen **DOCX** yang dapat diedit di Microsoft Word, WPS Office, dan editor kompatibel.
+- Template kosong CV dan makalah juga tersedia dalam format DOCX.
+- Cross-check mendukung DOCX, PDF, TXT, dan Markdown (maksimum 15 MB; PDF dibaca sampai 35 halaman pertama).
+- Pemeriksaan struktur lokal berjalan tanpa API. Pemeriksaan bahasa dan saran yang lebih mendalam dapat memakai koneksi AI milik pengguna sendiri.
+
+### HD Enhancer & Background Remover
+
+- Foto: pembesaran berbasis Canvas dengan interpolasi dan sharpening ringan; keluaran PNG.
+- Video: resize/re-encode dan penyesuaian gambar; keluaran WebM. Video dapat diproses sampai target sisi terpanjang 720p atau 1080p dengan batas pembesaran 1,5x.
+- Foto: segmentasi subjek manusia dan ekspor PNG transparan.
+- Video: segmentasi subjek manusia per frame, latar diganti warna pilihan, dan ekspor WebM.
+- Semua pemrosesan media berjalan di browser perangkat pengguna. Proses video cukup berat; gunakan klip pendek dan resolusi lebih rendah di HP dengan RAM terbatas.
+
+**Batas kualitas:** HD Enhancer versi ini bukan AI super-resolution dan tidak dapat memulihkan detail yang tidak ada pada file sumber. Background Remover memakai segmentasi manusia, bukan penghapus latar universal untuk benda, logo, atau produk. Akurasi tepi rambut dan gerakan cepat dapat bervariasi.
+
+### TTS gratis
+
+- Menggunakan Piper TTS di browser, bukan suara bawaan Google atau browser.
+- **News TTS** (perempuan) tersedia langsung melalui engine RFHT dan menghasilkan WAV di browser.
+- **Indo Goreng** (laki-laki, model komunitas) disediakan sebagai tautan percobaan gratis di PiperHub karena belum terdaftar pada katalog bawaan engine browser RFHT; sintesisnya dilakukan di halaman PiperHub, bukan dari tombol Generate RFHT.
+- Audio hasil sintesis dapat diunduh sebagai WAV.
+- Model perlu diunduh saat penggunaan awal dan membutuhkan ruang penyimpanan/performa perangkat. Hasil dan dukungan model bergantung pada browser, WebAssembly/WebGPU, serta ketersediaan model.
+- Model News TTS resmi menggunakan lisensi MIT. Lisensi Indo Goreng belum disebutkan pada katalog, jadi jangan menganggapnya bebas untuk penggunaan komersial.
+
+### AI Motion Studio
+
+- Form cerita: judul, arah cerita, suasana, gaya visual, durasi, dan rasio.
+- Menghasilkan draft narrative dan storyboard. Tanpa API AI, RFHT tetap menyediakan draft lokal sederhana.
+- Koneksi provider AI kompatibel OpenAI melalui API key milik pengguna sendiri. Endpoint harus HTTPS dan mengizinkan CORS dari browser.
+- Video referensi dapat dianalisis dengan mengambil beberapa frame contoh; file video utuh tidak diunggah ke endpoint AI oleh fitur analisis frame ini.
+- Menyimpan draft dan storyboard ke penyimpanan lokal browser agar dapat dilanjutkan pada kunjungan berikutnya. File referensi dan audio harus dipilih ulang setelah halaman dimuat ulang.
+- Renderer 3D prosedural berbasis Three.js dapat membuat preview dan mengekspor video WebM; audio pengguna dapat dimasukkan ke hasil render.
+
+**Batas kualitas:** Motion Studio versi ini bukan generator AI video 3D penuh dan tidak merekonstruksi gerakan referensi secara identik. AI membantu menyusun cerita/storyboard dan membaca beberapa frame referensi; hasil 3D dirender dari bentuk dan animasi prosedural yang tersedia.
+
+### Keamanan koneksi AI
+
+- API key AI disimpan di `sessionStorage` tab browser, bukan di repository atau Worker. Menghapus tab/sesi akan menghapusnya.
+- Permintaan AI dikirim langsung dari browser ke endpoint yang dikonfigurasi, bukan melalui server RFHT. Pilih provider tepercaya, cek aturan privasi/provider, dan jangan gunakan perangkat bersama.
+- Gunakan API key dengan batas penggunaan/spending yang sesuai. RFHT tidak mengelola atau menanggung biaya dari provider yang kamu pilih.
+- Fitur AI dokumen dan Motion membutuhkan endpoint/model/key yang kompatibel. Model vision diperlukan untuk analisis frame referensi video.
+
+### Fitur lain yang tetap dipertahankan
+
+- Navigasi untuk seluruh tools dan layanan RFHT.
+- AM Preset Finder dan pencarian judul lagu / potongan lirik melalui Serper.
+- TikTok Downloader MP4 standar, HD (jika tersedia), serta MP3 melalui Worker.
+- AI Skill Tools dengan paket Agent Skills yang dapat diunduh.
 - AI Prompt Builder.
-- Fake Strava Studio: dua template PNG (activity summary dengan peta dan photo poster vertikal), rute dapat digambar dengan mengetuk peta OpenStreetMap. Jarak dihitung dari garis antar titik yang dipilih dan merupakan estimasi, bukan GPS atau pencocokan jalan otomatis. Semua hasil diberi penanda simulasi.
+- Fake Strava Studio dengan peta OpenStreetMap dan route matching melalui Valhalla; semua hasil simulasi diberi penanda simulasi.
 - File Converter gambar PNG/JPG/WEBP secara lokal di browser.
-- Text-to-Speech preview memakai Speech Synthesis bawaan browser jika perangkat mendukungnya.
-- Animasi panel masuk/keluar saat scroll, navigasi mobile, dan layout responsif.
+- WhatsApp Channel Claim melalui proxy Worker dan secret `FOLLCH_API_KEY`.
+- Link komunitas dan layanan RFHT yang telah dikonfigurasi pada sumber proyek.
 
-### Masih memerlukan integrasi / informasi dari pemilik
+## Setup dan pembaruan
 
-- Background Remover dan HD Enhancer memerlukan provider pemrosesan gambar/video, batas ukuran upload, serta kontrak API yang jelas.
-- AI Motion Studio saat ini membuat brief terstruktur dan preview dekoratif. Koneksi akun AI dan render final memerlukan OAuth/API resmi dari provider yang dipilih; jangan meminta password atau cookie akun pengguna.
-- Ekspor MP3 TTS memerlukan provider TTS yang menyediakan file audio. Speech Synthesis bawaan browser hanya dipakai untuk preview.
-- Jasa follower, Alight Motion Premium, dan Viu Premium memerlukan URL layanan/admin yang akan diberikan pemilik. WhatsApp Channel Claim sudah memiliki UI dan proxy API; fitur ini aktif setelah `FOLLCH_API_KEY` dipasang sebagai Worker secret.
-- Link Discord dan WhatsApp Community belum diisi.
-- Sistem iklan belum dipasang. Slot iklan jangan diisi sebelum jaringan iklan dan kebijakan penayangannya ditentukan.
+1. Pertahankan secret Worker yang sudah tersimpan di Cloudflare. Jangan menaruh nilai secret di GitHub.
+2. Untuk AI CV/Makalah dan Motion, buka bagian **AI Connection** di halaman fitur, masukkan HTTPS endpoint, model ID, dan API key milik provider yang mendukung format OpenAI Chat Completions serta CORS.
+3. TTS Piper tidak membutuhkan API key.
+4. Setelah mengubah `index.html`, jalankan `npm run build:worker` agar halaman yang di-embed dalam `worker.js` ikut disinkronkan.
+5. Deploy melalui integrasi Cloudflare Workers yang sudah terhubung dengan repository atau jalankan `npm run deploy` dari lingkungan lokal.
 
-Fitur yang memerlukan integrasi belum ditampilkan seolah-olah aktif. Isi `RFHT_CONFIG` dan sambungkan provider backend setelah detailnya tersedia.
-
-## Catatan teknis
-
-- Tidak menggunakan framework frontend atau library animasi eksternal.
-- File pada File Converter diproses lokal di browser; file tidak dikirim ke server.
-- Untuk keamanan, jangan menaruh API key, secret, password, atau cookie di `index.html`.
-- TikTok dapat mengubah halaman/API atau membatasi akses sewaktu-waktu; pencarian dan unduhan video publik dapat sewaktu-waktu gagal meskipun endpoint RFHT berjalan normal.
-- Hormati hak cipta, privasi kreator, syarat layanan provider, dan izin penggunaan setiap layanan yang diintegrasikan.
 ## Fake Strava Studio — road-matched routes
 
 The Summary Activity template has an editable profile name and profile photo. Both Summary Activity and Photo Poster use the same route geometry. To create a route, open Fake Strava Studio, choose **Tarik Rute di Peta**, then drag from the start point to the finish point. The Worker sends the sketched trace to Valhalla `trace_route` using pedestrian costing and `map_snap`, then draws the returned OpenStreetMap path in both templates.
