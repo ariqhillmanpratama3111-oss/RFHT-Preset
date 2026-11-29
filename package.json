@@ -1,10 +1,14 @@
 {
   "name": "rfht",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:worker": "node scripts/embed-page.js",
+    "dev": "npm run build:worker && npx wrangler dev",
+    "deploy": "npm run build:worker && npx wrangler deploy",
+    "check": "node --check server.js && node --check worker.js && node --check scripts/embed-page.js"
   },
   "engines": {
     "node": ">=18"

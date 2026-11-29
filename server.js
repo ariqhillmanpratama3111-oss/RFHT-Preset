@@ -3,6 +3,8 @@
 // Run:  node server.js   ->  http://localhost:3000
 
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const UA =
@@ -11,6 +13,7 @@ const UA =
 // Alight Motion share links come in a few shapes.
 const PRESET_RE =
   /https?:\/\/(?:www\.)?(?:alight\.link|alightcreative\.com\/am\/share|alightmotion\.com|alightmotion\.app\.link)[^\s"'<>\\)\]]*/gi;
+const XML_RE = /https?:\/\/[^\s"'<>\\)\]]+?\.xml(?:\?[^\s"'<>\\)\]]*)?/gi;
 
 // ---------- helpers ----------
 
@@ -29,8 +32,11 @@ function isTikTokUrl(raw) {
 function findPresetLinks(text) {
   if (!text) return [];
   const clean = String(text).replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
-  const found = clean.match(PRESET_RE) || [];
-  return found.map((l) => l.replace(/[.,;:!?]+$/, ""));
+  const found = [
+    ...(clean.match(PRESET_RE) || []),
+    ...(clean.match(XML_RE) || []),
+  ].map((l) => l.replace(/[.,;:!?]+$/, ""));
+  return [...new Set(found)];
 }
 
 async function fetchText(url) {
@@ -208,194 +214,4 @@ server.listen(PORT, () => console.log(`RFHT running on http://localhost:${PORT}`
 
 // ---------- front end ----------
 
-const PAGE = /* html */ `<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RFHT: Pencari Preset Alight Motion</title>
-<style>
-  :root {
-    --paper: #f3f1f8;
-    --ink: #1c1736;
-    --muted: #6b6585;
-    --line: #d9d4e8;
-    --key: #6a4cf5;
-    --key-ink: #ffffff;
-    --ok: #1c7a54;
-    --err: #b3261e;
-    --card: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #14102a; --ink: #eeeaff; --muted: #9a94b8; --line: #2c2650;
-      --key: #8d76ff; --key-ink: #14102a; --ok: #5fd3a0; --err: #ff8a80; --card: #1d1840;
-    }
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--paper); color: var(--ink);
-    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-    line-height: 1.5; min-height: 100vh;
-    padding: 56px 20px 80px;
-  }
-  main { max-width: 620px; margin: 0 auto; }
-  h1 {
-    font-size: clamp(2rem, 6vw, 3rem); line-height: 1.05; letter-spacing: -0.02em;
-    margin: 0 0 12px; font-weight: 800;
-  }
-  .lede { color: var(--muted); margin: 0 0 32px; max-width: 46ch; }
-
-  /* Timeline strip: the one memorable element */
-  .brand {
-    font-weight: 800; font-size: 1.5rem; letter-spacing: .04em; margin: 0 0 14px;
-  }
-  .strip {
-    display: flex; align-items: center; gap: 0; margin: 0 0 28px; height: 22px;
-  }
-  .strip i { flex: 1; height: 2px; background: var(--line); }
-  .strip b {
-    width: 12px; height: 12px; background: var(--key); transform: rotate(45deg);
-    margin: 0 6px; border-radius: 2px;
-  }
-  .strip b:nth-child(4) { background: transparent; border: 2px solid var(--key); }
-
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  input {
-    flex: 1 1 280px; min-width: 0; font: inherit; color: var(--ink);
-    background: var(--card); border: 1.5px solid var(--line); border-radius: 10px;
-    padding: 14px 14px;
-  }
-  input:focus-visible, button:focus-visible, a:focus-visible {
-    outline: 3px solid var(--key); outline-offset: 2px;
-  }
-  button {
-    font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px;
-    padding: 14px 22px; background: var(--key); color: var(--key-ink);
-  }
-  button:disabled { opacity: .6; cursor: wait; }
-  button.ghost {
-    background: transparent; color: var(--key); border: 1.5px solid var(--key);
-    padding: 8px 14px; font-size: .9rem;
-  }
-
-  #out { margin-top: 32px; }
-  .status { margin: 0 0 12px; color: var(--muted); }
-  .status.err { color: var(--err); }
-  .status.ok { color: var(--ok); }
-  .hit {
-    background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
-    padding: 14px 16px; margin: 0 0 10px; display: grid; gap: 10px;
-  }
-  .hit .url { word-break: break-all; color: var(--ink); font-weight: 600; }
-  .hit .meta { color: var(--muted); font-size: .88rem; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .actions a { text-decoration: none; display: inline-block; }
-  .tips { margin-top: 24px; color: var(--muted); font-size: .92rem; }
-  .tips p { margin: 0 0 6px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .hit { animation: in .25s ease-out; }
-    @keyframes in { from { opacity: 0; transform: translateY(4px); } }
-  }
-</style>
-</head>
-<body>
-<main>
-  <div class="brand">RFHT</div>
-  <div class="strip" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div>
-  <h1>Cari preset Alight Motion dari video edit TikTok</h1>
-  <p class="lede">Tempel link video TikTok. Kami cari link preset di caption, komentar, dan bio kreatornya.</p>
-
-  <label for="url">Link video TikTok</label>
-  <div class="row">
-    <input id="url" type="url" inputmode="url" placeholder="https://www.tiktok.com/@creator/video/…" autocomplete="off">
-    <button id="go" type="button">Cari preset</button>
-  </div>
-
-  <section id="out" aria-live="polite"></section>
-
-  <div class="tips">
-    <p>Tidak ketemu? Pencarian komentar hanya mencakup sekitar 150 komentar teratas, dan link yang ditulis di dalam video (overlay) tidak bisa dibaca. Coba cek langsung di aplikasinya.</p>
-  </div>
-</main>
-
-<script>
-  const input = document.getElementById("url");
-  const btn = document.getElementById("go");
-  const out = document.getElementById("out");
-
-  function status(msg, cls) {
-    out.replaceChildren();
-    const p = document.createElement("p");
-    p.className = "status " + (cls || "");
-    p.textContent = msg;
-    out.append(p);
-    return p;
-  }
-
-  function card(link) {
-    const box = document.createElement("div");
-    box.className = "hit";
-
-    const url = document.createElement("div");
-    url.className = "url";
-    url.textContent = link.url;
-
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    meta.textContent = "Ditemukan di " + link.where;
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    const copy = document.createElement("button");
-    copy.type = "button"; copy.className = "ghost"; copy.textContent = "Salin link";
-    copy.onclick = async () => {
-      try { await navigator.clipboard.writeText(link.url); copy.textContent = "Tersalin"; }
-      catch { copy.textContent = "Tekan Ctrl+C pada link"; }
-      setTimeout(() => (copy.textContent = "Salin link"), 1600);
-    };
-
-    const open = document.createElement("a");
-    open.href = link.url; open.target = "_blank"; open.rel = "noopener noreferrer";
-    const openBtn = document.createElement("button");
-    openBtn.type = "button"; openBtn.className = "ghost"; openBtn.textContent = "Buka di Alight Motion";
-    open.append(openBtn);
-
-    actions.append(copy, open);
-    box.append(url, meta, actions);
-    return box;
-  }
-
-  async function run() {
-    const value = input.value.trim();
-    if (!value) { status("Tempel link TikTok dulu.", "err"); return; }
-    btn.disabled = true; btn.textContent = "Mencari…";
-    status("Mencari di video…");
-    try {
-      const r = await fetch("/api/find?url=" + encodeURIComponent(value));
-      const data = await r.json();
-      if (!r.ok) { status(data.error || "Permintaan gagal.", "err"); return; }
-      if (!data.links.length) {
-        status("Link preset Alight Motion tidak ditemukan di caption, komentar, maupun bio kreator.", "err");
-        return;
-      }
-      out.replaceChildren();
-      const head = document.createElement("p");
-      head.className = "status ok";
-      head.textContent = data.links.length === 1 ? "Ditemukan 1 link preset" : "Ditemukan " + data.links.length + " link preset";
-      out.append(head, ...data.links.map(card));
-    } catch {
-      status("Server tidak bisa dihubungi. Sudah dijalankan?", "err");
-    } finally {
-      btn.disabled = false; btn.textContent = "Cari preset";
-    }
-  }
-
-  btn.addEventListener("click", run);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
-</script>
-</body>
-</html>`;
+const PAGE = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
