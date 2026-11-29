@@ -116,3 +116,9 @@ Fitur yang memerlukan integrasi belum ditampilkan seolah-olah aktif. Isi `RFHT_C
 - Untuk keamanan, jangan menaruh API key, secret, password, atau cookie di `index.html`.
 - TikTok dapat mengubah halaman/API atau membatasi akses sewaktu-waktu; pencarian dan unduhan video publik dapat sewaktu-waktu gagal meskipun endpoint RFHT berjalan normal.
 - Hormati hak cipta, privasi kreator, syarat layanan provider, dan izin penggunaan setiap layanan yang diintegrasikan.
+## Fake Strava Studio — road-matched routes
+
+The Summary Activity template has an editable profile name and profile photo. Both Summary Activity and Photo Poster use the same route geometry. To create a route, open Fake Strava Studio, choose **Tarik Rute di Peta**, then drag from the start point to the finish point. The Worker sends the sketched trace to Valhalla `trace_route` using pedestrian costing and `map_snap`, then draws the returned OpenStreetMap path in both templates.
+
+Route matching is approximate and depends on the completeness of mapped pedestrian ways in the selected area. It does not create GPS data or prove that an activity happened. The map-matching proxy is available at `POST /api/route-match`; it validates 2–90 coordinates and applies a small per-IP request delay. It uses the public Valhalla demo service with an identifying `X-Client-Id`; the demo has a fair-use policy and may rate-limit requests. For a high-traffic public deployment, use a properly provisioned/self-hosted routing service rather than relying on the shared demo server.
+
