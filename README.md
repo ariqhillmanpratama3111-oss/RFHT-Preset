@@ -51,7 +51,15 @@ npm run dev
 
    Pencarian lagu tidak akan aktif sebelum key ini dipasang.
 
-4. Deploy:
+4. Tambahkan API key Follch untuk WhatsApp Channel Claim:
+
+   ```bash
+   npx wrangler secret put FOLLCH_API_KEY
+   ```
+
+   Jangan masukkan nilai secret ke `index.html`, `.dev.vars.example`, atau GitHub. `wrangler.jsonc` sudah menandai `FOLLCH_API_KEY` dan `SERPER_API_KEY` sebagai secret wajib agar proses deploy memberikan error jelas jika keduanya belum tersedia.
+
+5. Deploy ke Worker bernama `rfht-preset` (sesuai alamat `rfht-preset.<akun>.workers.dev`):
 
    ```bash
    npm run deploy
@@ -83,9 +91,9 @@ Isi URL yang sudah kamu siapkan. Contoh: `discord: "https://discord.gg/INVITE"`.
 - Pencarian judul lagu / potongan lirik melalui Serper, jika `SERPER_API_KEY` dipasang.
 - TikTok Downloader MP4 standar, HD (jika tersedia dan `SECRET` sudah dipasang), serta MP3 melalui Worker.
 - CV dan kerangka makalah; hasil dapat diunduh sebagai HTML atau dicetak / disimpan menjadi PDF dari browser.
-- AI Skill Tools berupa prompt playbook yang bisa diedit dan disalin ke ChatGPT, Claude, Gemini, atau AI lain.
+- AI Skill Tools menyediakan paket Agent Skills mandiri dalam ZIP, masing-masing berisi `SKILL.md` dengan YAML frontmatter serta file referensi pendukung. Paket dapat diunggah ke aplikasi AI yang mendukung impor skill atau diekstrak ke direktori skills milik coding agent yang kompatibel.
 - AI Prompt Builder.
-- Fake Strava Studio: kartu aktivitas ilustratif yang bisa diekspor menjadi PNG dan selalu diberi penanda simulasi.
+- Fake Strava Studio: dua template PNG (activity summary dengan peta dan photo poster vertikal), rute dapat digambar dengan mengetuk peta OpenStreetMap. Jarak dihitung dari garis antar titik yang dipilih dan merupakan estimasi, bukan GPS atau pencocokan jalan otomatis. Semua hasil diberi penanda simulasi.
 - File Converter gambar PNG/JPG/WEBP secara lokal di browser.
 - Text-to-Speech preview memakai Speech Synthesis bawaan browser jika perangkat mendukungnya.
 - Animasi panel masuk/keluar saat scroll, navigasi mobile, dan layout responsif.

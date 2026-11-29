@@ -1,5 +1,8 @@
 {
-  "name": "rfht",
+  "name": "rfht-preset",
   "main": "worker.js",
-  "compatibility_date": "2026-11-29"
+  "compatibility_date": "2026-11-29",
+  "secrets": {
+    "required": ["FOLLCH_API_KEY", "SERPER_API_KEY"]
+  }
 }
