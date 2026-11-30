@@ -94,24 +94,24 @@ Isi URL yang sudah kamu siapkan. Contoh: `discord: "https://discord.gg/INVITE"`.
 ### HD Enhancer & Object Studio
 
 - Foto HD: pembesaran berbasis Canvas, interpolasi, dan sharpening ringan; keluaran PNG. Ini bukan AI super-resolution.
-- Video HD: resize/re-encode, koreksi visual ringan, dan ekspor WebM. Pemrosesan berjalan di browser, maksimal 3 menit/80 MB, sehingga performa bergantung pada perangkat.
-- Foto Object Studio: **AI SAM (Segment Anything / SlimSAM)** memilih objek dari titik yang diketuk atau titik tengah kotak. Dapat memilih manusia, hewan, kendaraan, produk, atau benda lain, bukan hanya manusia. Tombol **AI Add Object** menggabungkan beberapa objek ke dalam satu mask.
+- Video HD: resize/re-encode, koreksi visual ringan, dan ekspor WebM. Recorder memperbarui canvas dari frame video sungguhan (requestVideoFrameCallback atau fallback timer), meneruskan audio bila browser mendukung, dan membatalkan ekspor yang hanya berisi satu frame. Pemrosesan berjalan di browser, maksimal 5 menit/80 MB, sehingga performa bergantung pada perangkat.
+- Foto Object Studio: **AI SAM (Segment Anything / SlimSAM)** memilih objek dari titik yang diketuk atau bounding box yang digambar. Prompt kotak dikirim sebagai bounding box SAM yang sesungguhnya (bukan titik negatif di sudut), dengan margin tepi satu piksel untuk mengurangi risiko bagian tipis terpotong. Dapat memilih manusia, hewan, kendaraan, produk, atau benda lain. Tombol **AI Add Object** menggabungkan beberapa objek ke dalam satu mask.
 - Mask bisa dirapikan dengan brush, eraser, lasso, ukuran kuas yang dapat diubah, undo, dan clear. Manual GrabCut dan Smart Fill tetap dipertahankan sebagai fallback.
 - **AI Remove Object** memakai model **LaMa ONNX** untuk mengisi area terpilih. Model sekitar 37 MB dan dijalankan lokal di browser; perlu internet pada unduhan pertama. Lisensi model SlimSAM dan LaMa Apache-2.0.
 - **Remove Background / isolate object** mengekspor objek terpilih sebagai PNG transparan dengan tepi diperhalus.
 - Foto diproses pada kanvas sisi terpanjang maksimum 1.400 px dan sekitar 1,6 megapiksel untuk menjaga beban memori. Model SAM dan LaMa dimuat saat pertama kali digunakan dan kemudian dapat memanfaatkan cache browser.
-- Video di RFHT tetap memiliki segmentasi manusia per frame. Untuk tracking objek bebas pada video, UI menyediakan tautan ke tracker SAM 2.1 gratis pihak ketiga yang berjalan di browser desktop Chrome/Edge. Model video sekitar 190 MB dan mobile dinonaktifkan oleh penyedia tool karena kebutuhan memori/komputasi. Jangan menganggap ini fitur native RFHT.
+- Video di RFHT tetap memiliki segmentasi manusia per frame; recorder kini memproses frame secara berurutan dan memeriksa agar hasil bukan foto diam. Untuk tracking objek bebas pada video, UI menyediakan tautan ke tracker SAM 2.1 gratis pihak ketiga yang berjalan di browser desktop Chrome/Edge. Model video sekitar 190 MB dan mobile dinonaktifkan oleh penyedia tool karena kebutuhan memori/komputasi. Jangan menganggap ini fitur native RFHT.
 
 **Batas kualitas:** AI segmentation/inpainting membantu pada banyak objek, tetapi hasil tetap dipengaruhi pencahayaan, objek yang saling menumpuk, motion blur, ukuran mask, dan tekstur latar. LaMa bekerja pada patch 512×512; objek sangat besar atau latar rumit mungkin perlu seleksi beberapa bagian atau retouch lanjutan. SAM memberi mask dari prompt titik, bukan identifikasi semantik nama benda. Video object tracking universal belum berjalan langsung di Worker/RFHT; pilihan SAM 2 eksternal membutuhkan desktop. Proses model lokal bisa kehabisan memori pada perangkat dengan RAM kecil.
 
 ### TTS gratis
 
-- Menggunakan Piper TTS di browser, bukan suara bawaan Google atau browser.
-- Model Indonesia `id_ID-news_tts-medium` dipakai sebagai suara perempuan yang lembut. Katalog engine yang dipasang hanya menampilkan satu model Indonesia; slider speed mengubah tempo playback, bukan identitas/karakter suara.
-- Tombol **Download Voice Model** menyiapkan model terlebih dahulu. Library akan menyimpan model pada penyimpanan browser (OPFS) bila didukung.
-- Generate membagi teks menjadi bagian pendek, memvalidasi format WAV tiap bagian, lalu menggabungkannya menjadi satu PCM WAV. TTS tidak membutuhkan API key atau biaya per karakter.
-- Model sekitar 63 MB dan perlu internet pada unduhan pertama. Sintesis berjalan lokal; ketersediaan CDN, OPFS, WebAssembly, RAM, serta kompatibilitas browser menentukan keberhasilannya. File audio hasil dapat diputar dan diunduh.
-- Model News TTS Indonesia tersedia di katalog Piper dengan lisensi MIT.
+- Menggunakan Piper TTS neural secara lokal di browser, bukan suara bawaan Google atau browser.
+- Memuat pasangan model ONNX Indonesia Q8 dan config secara langsung, agar tidak bergantung pada daftar voice wrapper lama yang tidak memetakan ID Indonesia.
+- Model Q8 sekitar 15,75 MiB; engine juga memerlukan ONNX Runtime Web dan Piper/eSpeak phonemizer. Aset diunduh saat pertama kali dan dicache oleh browser bila Cache API tersedia.
+- Pilihan **Pembawa berita**, **Narator**, dan **Promosi** adalah preset tempo, jeda, dan karakter pembawaan dari voice Indonesia News TTS yang sama; bukan tiga identitas suara berbeda.
+- Teks dipotong per bagian, fonem dihasilkan dengan eSpeak, disintesis oleh ONNX Runtime Web, lalu digabung menjadi PCM WAV. Tidak membutuhkan API key atau biaya per karakter.
+- Keberhasilan runtime tetap bergantung pada koneksi CDN/Hugging Face, WebAssembly, ruang cache, RAM, dan kompatibilitas browser. Hasil audio dapat diputar dan diunduh.
 
 ### AI Motion Studio
 

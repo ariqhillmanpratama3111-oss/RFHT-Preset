@@ -224,6 +224,11 @@
     .dropzone input{display:none}
     .file-meta{font:10px var(--mono);color:var(--muted);overflow-wrap:anywhere;margin-top:8px}
     .output-image{max-width:100%;max-height:280px;object-fit:contain;display:block;margin:12px auto;border:1px solid #b9b0a7}
+    .media-input-preview{display:grid;gap:8px;min-width:0}
+    .media-input-preview .preview-kicker{font:9px var(--mono);letter-spacing:.12em;color:var(--muted)}
+    .media-video-preview{display:block;width:100%;max-height:380px;min-height:150px;aspect-ratio:auto;object-fit:contain;background:#111;border:1px solid #b9b0a7}
+    .media-image-preview{display:block;max-width:100%;max-height:320px;width:auto;height:auto;object-fit:contain;margin:0 auto;border:1px solid #b9b0a7}
+    .media-input-caption{font-size:10px;color:var(--muted);overflow-wrap:anywhere;margin:0}
     .footer{border-top:1px solid #c8bfb6;margin-top:48px;padding-top:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font:10px var(--mono)}
     .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed #a69d95;font-size:12px}
     .ad-slot{margin-top:14px;min-height:58px;border:1px dashed #a9a099;background:repeating-linear-gradient(135deg,#f8f5ef,#f8f5ef 8px,#f0ece4 8px,#f0ece4 16px);display:grid;place-items:center;color:#8c837d;font:10px var(--mono);letter-spacing:.1em;text-align:center;padding:10px}
@@ -445,7 +450,7 @@
   function waClaimView(){return `${pageTitle("COMMUNITY / DAILY REWARD","WHATSAPP","CHANNEL CLAIM","Cek ketersediaan bot, kirim permintaan klaim, dan pantau hasilnya dalam satu halaman.","13")}<div class="tool-layout"><section class="panel"><div class="panel-head"><div><h2>Dukung sebuah channel.</h2><p>Masukkan tautan WhatsApp Channel publik yang ingin didukung.</p></div><span class="panel-tag">KLAIM CHANNEL</span></div><div class="field"><label for="waClaimLink">Tautan WhatsApp Channel</label><input id="waClaimLink" type="url" inputmode="url" placeholder="https://whatsapp.com/channel/…"><p class="field-help">Pastikan tautan channel dapat dibuka oleh publik.</p></div><div class="button-row"><button class="plain-btn" id="waCheckCapacity" type="button">CEK KETERSEDIAAN</button><button class="plain-btn light" id="waStartClaim" type="button" disabled>KIRIM KLAIM</button></div><div id="waCapacityResult" class="result-box" aria-live="polite" style="margin-top:14px">Masukkan tautan channel, lalu tekan “Cek Ketersediaan”.</div><div class="note yellow">Permintaan diproses berdasarkan bot yang sedang online dan kuota layanan. Hindari mengirim klaim berulang untuk channel yang sama.</div></section><aside class="panel dark"><div class="eyebrow" style="color:var(--yellow)">PANTAU PERMINTAAN</div><h2 style="font:32px var(--display);margin:12px 0">CEK<br>PROGRES KLAIM.</h2><p style="font-size:12px;color:#c8c0c3">Setelah permintaan berhasil dibuat, nomor referensi akan terisi otomatis. Simpan nomor tersebut untuk mengecek progres kembali.</p><div class="field" style="margin-top:18px"><label for="waClaimId" style="color:#fff">Nomor referensi klaim</label><input id="waClaimId" placeholder="Nomor referensi klaim" autocomplete="off"></div><button class="plain-btn" id="waCheckStatus" type="button">PERIKSA PROGRES</button></aside></div><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Hasil klaim.</h2><p>Informasi terbaru dari layanan klaim.</p></div><span class="panel-tag">STATUS TERKINI</span></div><div id="waStatusResult" class="result-box" aria-live="polite">Belum ada permintaan yang diperiksa.</div></section>`}
   function communityView(){return `${pageTitle("RFHT / COME SAY HELLO","THE","COMMUNITY","Punya pertanyaan, ide fitur, atau ingin mengikuti update? Temui komunitas RFHT di kanal resminya.","COMMUNITY")}<div class="community-grid"><article class="service-tile"><span class="tool-glyph">D</span><h3>Discord community.</h3><p>Tempat diskusi, bantuan, pengumuman, dan ngobrol seputar tools serta proyek baru.</p><span class="service-status">INVITE LINK ${safeLink(RFHT_CONFIG.community.discord)?"READY":"NEEDS SETUP"}</span><div class="button-row">${externalLink(RFHT_CONFIG.community.discord,"JOIN DISCORD")}</div></article><article class="service-tile"><span class="tool-glyph">WA</span><h3>WhatsApp channel.</h3><p>Ikuti kabar terbaru, update tools, dan informasi komunitas RFHT.</p><span class="service-status">CHANNEL LINK ${safeLink(RFHT_CONFIG.community.whatsappChannel)?"READY":"NEEDS SETUP"}</span><div class="button-row">${externalLink(RFHT_CONFIG.community.whatsappChannel,"FOLLOW CHANNEL")}</div></article></div><div class="note">Gabung komunitas RFHT melalui Discord atau ikuti saluran WhatsApp resmi untuk mendapatkan update terbaru.</div>`}
   function converterView(){return `${pageTitle("UTILITIES / IMAGE FILES","FILE","CONVERTER","Konversi PNG, JPG, dan WEBP secara lokal di browser. File tidak perlu dikirim ke server.","14")}<div class="tool-layout"><section class="panel"><div class="panel-head"><div><h2>Convert your image.</h2><p>Pilih gambar dan format output.</p></div><span class="panel-tag">LOCAL PROCESSING</span></div><label class="dropzone" for="convertFile"><strong>SELECT IMAGE</strong><span>PNG · JPG · WEBP · supported by browser</span><input id="convertFile" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="file-meta" id="convertMeta">Belum ada file dipilih.</div><div class="field" style="margin-top:14px"><label for="convertFormat">Output format</label><select id="convertFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option></select></div><div class="field"><label for="convertQuality">Kualitas JPG / WEBP</label><input id="convertQuality" type="range" min="40" max="100" value="90"><span class="field-help" id="qualityLabel">90%</span></div><button class="plain-btn" id="convertRun" disabled>CONVERT IMAGE ↗</button></section><aside class="panel"><div class="panel-head"><div><h2>Output preview.</h2><p>Hasil konversi akan muncul di sini.</p></div><span class="panel-tag">RESULT</span></div><div id="convertPreview" class="preview-area"><div class="empty-state">No output yet.</div></div><a id="convertDownload" class="btn small" href="#" download="rfht-converted" hidden style="margin-top:12px">DOWNLOAD FILE</a><div class="note yellow">Konversi gambar tidak meningkatkan resolusi. Format PDF, SVG kompleks, dan video belum termasuk dalam converter browser ini.</div></aside></div>`}
-  function ttsView(){return `${pageTitle("AI STUDIO / VOICE LAB","TEXT TO","SPEECH","Buat suara Bahasa Indonesia secara lokal dengan Piper. Tidak memakai Google TTS dan tidak ada biaya per karakter.","15")}<div class="tool-layout"><section class="panel"><div class="panel-head"><div><h2>Give it a softer voice.</h2><p>Model diproses di browser dan disimpan di perangkat setelah unduhan pertama.</p></div><span class="panel-tag">FREE · LOCAL TTS</span></div><div class="field"><label for="ttsText">Teks yang akan dibacakan</label><textarea id="ttsText" rows="7" maxlength="2000" placeholder="Contoh: Halo, selamat datang di RFHT. Hari ini kita akan membuat sesuatu yang menarik."></textarea><span class="field-help"><span id="ttsCount">0</span> / 2000 karakter · teks panjang diproses per bagian agar lebih stabil di HP</span></div><div class="form-row"><div class="field"><label for="ttsVoice">Model suara Indonesia</label><select id="ttsVoice"><option value="id_ID-news_tts-medium">Soft Female · News TTS Indonesia</option></select><span class="field-help">Ini model Indonesia resmi yang tersedia di katalog Piper.</span></div><div class="field"><label for="ttsRate">Kecepatan pemutaran</label><input id="ttsRate" type="range" min="0.80" max="1.10" step="0.05" value="0.92"><span id="ttsRateLabel" class="field-help">0.92×</span></div></div><div class="button-row"><button class="plain-btn" id="ttsPrepareModel" type="button">DOWNLOAD VOICE MODEL</button><button class="plain-btn light" id="ttsGenerate" type="button">GENERATE WAV ↗</button><button class="plain-btn light" id="ttsStop" type="button">STOP AUDIO</button></div><div id="ttsStatus" class="field-help" role="status" aria-live="polite" style="margin-top:10px">Pertama kali perlu internet untuk mengunduh model suara Indonesia sekitar 63 MB. Tombol Download Voice Model bisa dipakai lebih dulu; setelah tersimpan di browser, sintesis berjalan lokal.</div><audio id="ttsAudio" controls style="width:100%;margin-top:12px" hidden></audio><a id="ttsDownload" class="plain-btn" hidden download="rfht-voice-indonesia.wav" style="margin-top:12px">DOWNLOAD WAV</a><div class="note yellow">Piper gratis dan berjalan lokal setelah model diunduh. Katalog Piper saat ini hanya menyediakan satu model suara Bahasa Indonesia resmi untuk engine ini. Pengaturan kecepatan mengubah pemutaran; bukan karakter suara baru. Hindari teks sangat panjang di HP dengan RAM terbatas.</div></section><aside class="panel dark"><div class="eyebrow" style="color:var(--yellow)">VOICE ENGINE</div><h2 style="font:34px var(--display);margin:12px 0">NEURAL.<br>LOCAL.<br>NO METER.</h2><p style="font-size:12px;color:#c8c0c3">Tidak menggunakan suara bawaan Google atau browser. Model News TTS Indonesia berasal dari katalog Piper open-source.</p><div class="button-row" style="margin-top:18px"><a class="btn small" href="https://piperhub.org/id/model/news-tts-indonesian-id-medium/" target="_blank" rel="noopener noreferrer">LISTEN TO VOICE ↗</a></div><div style="border-top:1px solid #514853;padding-top:12px;margin-top:18px;font:10px var(--mono);color:#d5c9ff">PIPER · ONNX / WASM</div></aside></div>`}
+  function ttsView(){return `${pageTitle("AI STUDIO / VOICE LAB","TEXT TO","SPEECH","Buat suara Bahasa Indonesia secara lokal dengan Piper. Tidak memakai Google TTS dan tidak ada biaya per karakter.","15")}<div class="tool-layout"><section class="panel"><div class="panel-head"><div><h2>Give it a softer voice.</h2><p>Model diproses di browser dan disimpan di perangkat setelah unduhan pertama.</p></div><span class="panel-tag">FREE · LOCAL TTS</span></div><div class="field"><label for="ttsText">Teks yang akan dibacakan</label><textarea id="ttsText" rows="7" maxlength="2000" placeholder="Contoh: Halo, selamat datang di RFHT. Hari ini kita akan membuat sesuatu yang menarik."></textarea><span class="field-help"><span id="ttsCount">0</span> / 2000 karakter · teks panjang diproses per bagian agar lebih stabil di HP</span></div><div class="form-row"><div class="field"><label for="ttsVoice">Gaya pembawaan suara</label><select id="ttsVoice"><option value="news">Pembawa berita · jelas & tegas</option><option value="narrator">Narator · lembut & tenang</option><option value="promo">Promosi · lebih cepat & energik</option></select><span class="field-help">Satu voice neural Bahasa Indonesia dengan tiga preset tempo, jeda, dan karakter penyampaian.</span></div><div class="field"><label for="ttsRate">Kecepatan pemutaran</label><input id="ttsRate" type="range" min="0.80" max="1.10" step="0.05" value="0.92"><span id="ttsRateLabel" class="field-help">0.92×</span></div></div><div class="button-row"><button class="plain-btn" id="ttsPrepareModel" type="button">DOWNLOAD VOICE MODEL</button><button class="plain-btn light" id="ttsGenerate" type="button">GENERATE WAV ↗</button><button class="plain-btn light" id="ttsStop" type="button">STOP AUDIO</button></div><div id="ttsStatus" class="field-help" role="status" aria-live="polite" style="margin-top:10px">Pertama kali perlu internet untuk mengunduh model ONNX Indonesia sekitar 16 MB serta engine phonemizer/WASM dan ONNX Runtime. Setelah aset tersedia, sintesis berjalan lokal di browser.</div><audio id="ttsAudio" controls style="width:100%;margin-top:12px" hidden></audio><a id="ttsDownload" class="plain-btn" hidden download="rfht-voice-indonesia.wav" style="margin-top:12px">DOWNLOAD WAV</a><div class="note yellow">Gratis dan berjalan lokal di browser setelah aset pertama kali diunduh. Model Indonesia Q8 sekitar 16 MB, ditambah engine phonemizer dan ONNX Runtime. Pilihan berita, narator, dan promosi adalah preset pembawaan dari voice yang sama, bukan suara orang yang berbeda.</div></section><aside class="panel dark"><div class="eyebrow" style="color:var(--yellow)">VOICE ENGINE</div><h2 style="font:34px var(--display);margin:12px 0">NEURAL.<br>LOCAL.<br>NO METER.</h2><p style="font-size:12px;color:#c8c0c3">Tidak menggunakan suara bawaan Google atau browser. Model News TTS Indonesia berasal dari katalog Piper open-source.</p><div class="button-row" style="margin-top:18px"><a class="btn small" href="https://piperhub.org/id/model/news-tts-indonesian-id-medium/" target="_blank" rel="noopener noreferrer">LISTEN TO VOICE ↗</a></div><div style="border-top:1px solid #514853;padding-top:12px;margin-top:18px;font:10px var(--mono);color:#d5c9ff">PIPER · ONNX / WASM</div></aside></div>`}
 
   const VIEW_RENDERERS = {home:homeView,preset:presetView,downloader:downloaderView,"cv-docs":cvDocsView,"ai-skills":skillsView,"bg-remover":()=>mediaView("bg-remover"),"hd-enhancer":()=>mediaView("hd-enhancer"),"fake-strava":fakeStravaView,prompt:promptView,motion:motionView,follower:()=>serviceView("follower"),"am-premium":()=>serviceView("am-premium"),"viu-premium":()=>serviceView("viu-premium"),"wa-channel":waClaimView,converter:converterView,tts:ttsView,community:communityView};
   function renderNav(){const nav=$("mainNav");const groups=[ ["DISCOVER",[{id:"home",label:"Beranda",num:"00"}]], ["CREATOR TOOLS",["preset","downloader","fake-strava"].map(id=>({id,label:toolById(id).title,num:toolById(id).num}))], ["AI & PRODUCTIVITY",["cv-docs","ai-skills","prompt","motion","tts"].map(id=>({id,label:toolById(id).title,num:toolById(id).num}))], ["MEDIA & UTILITIES",["bg-remover","hd-enhancer","converter"].map(id=>({id,label:toolById(id).title,num:toolById(id).num}))], ["SERVICES",["follower","am-premium","viu-premium","wa-channel"].map(id=>({id,label:toolById(id).title,num:toolById(id).num}))], ["COMMUNITY",[{id:"community",label:"Discord & WhatsApp",num:"↗"}]] ];nav.innerHTML=groups.map(([g,items])=>`<div class="side-label">${g}</div><div class="nav-list">${items.map(i=>`<button class="nav-item ${i.id==="home"?"active":""}" data-route="${i.id}" type="button"><span class="nav-code">${i.num}</span><span>${i.label}</span></button>`).join("")}</div>`).join("")}
@@ -510,7 +515,27 @@
     const status=(message)=>{if($('mediaStatus'))$('mediaStatus').textContent=message};
     if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;$('mediaProcess').hidden=true}
     const releaseUrl=(url)=>{if(url)URL.revokeObjectURL(url)};
-    const clearOutput=()=>{if(resultUrl)releaseUrl(resultUrl);resultUrl=null;$('mediaDownload').hidden=true;$('mediaPreview').innerHTML='<p class="field-help">Preview hasil akan muncul di sini.</p>'};
+    const stopPreviewPlayers=()=>{$('mediaPreview')?.querySelectorAll('video').forEach(player=>{try{player.pause();player.removeAttribute('src');player.load?.()}catch(e){console.warn('Could not release preview player',e)}})};
+    const clearOutput=()=>{stopPreviewPlayers();if(resultUrl)releaseUrl(resultUrl);resultUrl=null;$('mediaDownload').hidden=true;$('mediaPreview').innerHTML='<p class="field-help">Preview hasil akan muncul di sini.</p>'};
+    const showInputPreview=(file)=>{
+      if(!file||!previewUrl)return;
+      const host=$('mediaPreview');
+      const name=escapeHTML(file.name||'Media dari perangkat');
+      if(file.type.startsWith('video/')){
+        host.innerHTML=`<div class="media-input-preview"><span class="preview-kicker">PREVIEW VIDEO ASLI · SEBELUM DIPROSES</span><video class="media-video-preview" data-rfht-input-preview controls playsinline preload="auto" src="${previewUrl}"></video><p class="media-input-caption" data-rfht-preview-meta>${name} · Memuat metadata video…</p></div>`;
+        const player=host.querySelector('video[data-rfht-input-preview]');
+        const meta=host.querySelector('[data-rfht-preview-meta]');
+        player.addEventListener('loadedmetadata',()=>{
+          const duration=Number.isFinite(player.duration)?Math.floor(player.duration):0;
+          const minutes=Math.floor(duration/60),seconds=String(duration%60).padStart(2,'0');
+          const size=(file.size/1048576).toFixed(2)+' MB';
+          meta.textContent=`${file.name||'Video'} · ${player.videoWidth} × ${player.videoHeight}px · ${minutes}:${seconds} · ${size}`;
+        },{once:true});
+        player.addEventListener('error',()=>{meta.textContent=`${file.name||'Video'} · Preview tidak dapat dibaca browser. Coba MP4 H.264 jika video tidak bisa diputar.`},{once:true});
+      }else if(file.type.startsWith('image/')&&!isObjectStudio){
+        host.innerHTML=`<div class="media-input-preview"><span class="preview-kicker">PREVIEW FOTO ASLI · SEBELUM DIPROSES</span><img class="media-image-preview" alt="Preview foto yang dipilih" src="${previewUrl}"><p class="media-input-caption">${name} · ${(file.size/1048576).toFixed(2)} MB</p></div>`;
+      }
+    };
     const countMask=()=>{if(!maskCtx)return 0;const data=maskCtx.getImageData(0,0,maskWidth,maskHeight).data;let count=0;for(let i=3;i<data.length;i+=4)if(data[i]>16)count++;return count};
     const updateMaskStatus=()=>{const count=countMask(),pct=maskWidth&&maskHeight?Math.round(count/(maskWidth*maskHeight)*100):0;const ready=count>0;$('objectSelectionStatus').textContent=ready?`Mask aktif · ${pct}% area terpilih · merah = objek yang diproses.`:"Belum ada objek yang dipilih. Ketuk objek atau gambar kotak seleksi, lalu tekan Detect.";$('objectRemove').disabled=!ready;$('objectSmartFill').disabled=!ready;$('objectKeep').disabled=!ready;$('objectClear').disabled=!ready;$('objectUndo').disabled=!brushHistory.length};
     const saveHistory=()=>{if(!maskCtx)return;try{brushHistory.push(maskCtx.getImageData(0,0,maskWidth,maskHeight));if(brushHistory.length>4)brushHistory.shift();}catch(e){console.warn('Undo snapshot unavailable',e)}};
@@ -530,19 +555,32 @@
       samRuntimePromise=(async()=>{
         const candidates=[
           'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm',
-          'https://esm.sh/@huggingface/transformers@3.8.1?bundle'
-        ];let last=null;
-        for(const url of candidates){try{
-          const lib=await import(url);
-          if(!lib.SamModel||!lib.AutoProcessor||!lib.RawImage)throw new Error('Transformers.js tidak menyediakan modul SAM yang diperlukan.');
-          if(lib.env?.backends?.onnx?.wasm)lib.env.backends.onnx.wasm.numThreads=1;
-          const modelId='Xenova/slimsam-77-uniform';
-          status('Memuat AI SAM · model akan diunduh satu kali dan disimpan oleh browser…');
-          const model=await lib.SamModel.from_pretrained(modelId);
-          const processor=await lib.AutoProcessor.from_pretrained(modelId);
-          return{model,processor,RawImage:lib.RawImage};
-        }catch(e){last=e;console.warn('SAM loader fallback',url,e)}}
-        throw new Error('AI SAM gagal dimuat dari CDN. Periksa koneksi, kosongkan ruang browser bila penuh, lalu coba lagi. '+(last?.message||''));
+          'https://esm.sh/@huggingface/transformers@3.8.1?bundle',
+          'https://esm.run/@huggingface/transformers@3.8.1',
+          'https://unpkg.com/@huggingface/transformers@3.8.1?module'
+        ];
+        let lib=null,last=null;
+        for(const url of candidates){
+          try{
+            const imported=await import(url);
+            if(!imported.SamModel||!imported.AutoProcessor||!imported.RawImage)throw new Error('Build Transformers.js tidak menyediakan SamModel, AutoProcessor, dan RawImage.');
+            lib=imported;break;
+          }catch(e){last=e;console.warn('RFHT SAM library fallback:',url,e);status('CDN AI SAM belum merespons · mencoba sumber cadangan…')}
+        }
+        if(!lib)throw new Error('Library AI SAM gagal dimuat dari semua CDN. Periksa koneksi, nonaktifkan penghemat data untuk situs ini, lalu coba lagi. Detail: '+(last?.message||'module load failed'));
+        if(lib.env){lib.env.allowRemoteModels=true;lib.env.allowLocalModels=false;lib.env.useBrowserCache=true;lib.env.remoteHost='https://huggingface.co';}
+        if(lib.env?.backends?.onnx?.wasm)lib.env.backends.onnx.wasm.numThreads=1;
+        const modelId='Xenova/slimsam-77-uniform';
+        const progress=p=>{
+          if(!p||typeof p!=='object')return;
+          const file=p.file||p.name||'model';
+          if(Number(p.total)>0&&Number(p.loaded)>=0)status('Mengunduh AI SAM · '+String(file).split('/').pop()+' · '+Math.min(100,Math.round(Number(p.loaded)/Number(p.total)*100))+'%');
+          else if(p.status==='progress')status('Mengunduh AI SAM · '+String(file).split('/').pop()+'…');
+        };
+        status('Menyiapkan AI SAM · model segmentasi sekitar 74 MB pada penggunaan pertama…');
+        const model=await lib.SamModel.from_pretrained(modelId,{progress_callback:progress});
+        const processor=await lib.AutoProcessor.from_pretrained(modelId,{progress_callback:progress});
+        return{model,processor,RawImage:lib.RawImage};
       })();
       try{return await samRuntimePromise}catch(e){samRuntimePromise=null;throw e}
     }
@@ -570,30 +608,55 @@
     }
     const runSamObject=async(additive=false)=>{
       if(!sourceCanvas)throw new Error('Pilih foto terlebih dahulu.');
-      if(!pickPoint&&!boxRect)throw new Error('Ketuk objek atau buat kotak yang mengelilingi objek terlebih dahulu.');
+      if(!pickPoint&&!boxRect)throw new Error('Ketuk bagian dalam objek atau gambar kotak yang mengelilingi seluruh objek.');
       const oldMask=additive?makeMaskArray():null;
-      let points,labels;
-      if(boxRect){const cx=boxRect.x+boxRect.width/2,cy=boxRect.y+boxRect.height/2;points=[[[Math.round(cx),Math.round(cy)],[Math.round(boxRect.x+2),Math.round(boxRect.y+2)],[Math.round(boxRect.x+boxRect.width-2),Math.round(boxRect.y+2)],[Math.round(boxRect.x+2),Math.round(boxRect.y+boxRect.height-2)],[Math.round(boxRect.x+boxRect.width-2),Math.round(boxRect.y+boxRect.height-2)]]];labels=[[1,0,0,0,0]]}
-      else{points=[[[Math.round(pickPoint.x),Math.round(pickPoint.y)]]];labels=[[1]]}
-      saveHistory();status('Menjalankan Segment Anything · memilih area objek…');
+      let prompt;
+      if(boxRect){
+        const x1=Math.max(0,Math.min(maskWidth-2,Math.floor(boxRect.x)));
+        const y1=Math.max(0,Math.min(maskHeight-2,Math.floor(boxRect.y)));
+        const x2=Math.max(x1+2,Math.min(maskWidth,Math.ceil(boxRect.x+boxRect.width)));
+        const y2=Math.max(y1+2,Math.min(maskHeight,Math.ceil(boxRect.y+boxRect.height)));
+        // SAM's documented box prompt is [image, box, x1/y1/x2/y2].
+        prompt={input_boxes:[[[x1,y1,x2,y2]]]};
+      }else{
+        prompt={input_points:[[[Math.round(pickPoint.x),Math.round(pickPoint.y)]]],input_labels:[[1]]};
+      }
+      saveHistory();status('Menjalankan Segment Anything · mencari batas objek…');
       const {model,processor,RawImage}=await loadSamRuntime();
       const raw=RawImage.fromCanvas(sourceCanvas);
-      const inputs=await processor(raw,{input_points:points,input_labels:labels});
+      let inputs;
+      try{inputs=await processor(raw,prompt)}
+      catch(boxError){
+        if(!boxRect)throw boxError;
+        // Compatibility fallback for processor builds that only expose point prompts.
+        const cx=Math.round(boxRect.x+boxRect.width/2),cy=Math.round(boxRect.y+boxRect.height/2);
+        inputs=await processor(raw,{input_points:[[[cx,cy]]],input_labels:[[1]]});
+        console.warn('SAM bounding-box prompt fallback to center point:',boxError);
+      }
       const outputs=await model(inputs);
       const masks=await processor.post_process_masks(outputs.pred_masks,inputs.original_sizes,inputs.reshaped_input_sizes);
       const tensor=Array.isArray(masks)?masks[0]:masks;
       if(!tensor?.data||!tensor?.dims||tensor.dims.length<3)throw new Error('SAM tidak mengembalikan mask yang dapat dibaca.');
       const dims=tensor.dims,h=dims[dims.length-2],w=dims[dims.length-1],count=dims.length>=4?dims[dims.length-3]:1,plane=h*w;
-      if(w!==maskWidth||h!==maskHeight||tensor.data.length<plane)throw new Error(`Ukuran mask AI tidak sesuai (${w}×${h}, foto ${maskWidth}×${maskHeight}).`);
+      if(w!==maskWidth||h!==maskHeight||tensor.data.length<count*plane)throw new Error('Ukuran mask AI tidak sesuai dengan foto. Coba muat ulang foto.');
       const scoreData=outputs.iou_scores?.data;let best=0,bestScore=-Infinity;
       for(let i=0;i<count;i++){const score=scoreData?.[scoreData.length-count+i]??0;if(score>bestScore){bestScore=score;best=i}}
-      const chosen=new Uint8Array(plane),offset=best*plane;let pixels=0;
-      for(let i=0;i<plane;i++){const bit=tensor.data[offset+i]?255:0;chosen[i]=bit;if(bit)pixels++}
+      const offset=best*plane,rawMask=new Uint8Array(plane);
+      for(let i=0;i<plane;i++)rawMask[i]=tensor.data[offset+i]?255:0;
+      // Keep a very small one-pixel safety margin so thin edges are less likely to be clipped.
+      const chosen=new Uint8Array(plane);let pixels=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        if(!rawMask[y*w+x])continue;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          const xx=x+dx,yy=y+dy;if(xx>=0&&xx<w&&yy>=0&&yy<h)chosen[yy*w+xx]=255;
+        }
+      }
+      for(let i=0;i<plane;i++)if(chosen[i])pixels++;
       if(pixels<12)throw new Error('Objek belum terdeteksi. Ketuk bagian dalam objek yang lebih jelas dan coba lagi.');
-      if(pixels>plane*.96)throw new Error('AI memilih hampir seluruh gambar. Ketuk bagian yang lebih dekat ke tengah objek.');
+      if(pixels>plane*.96)throw new Error('AI memilih hampir seluruh gambar. Perkecil kotak atau ketuk bagian tengah objek.');
       if(oldMask){for(let i=0;i<chosen.length;i++)if(oldMask[i])chosen[i]=255}
       setMaskArray(chosen);boxRect=null;pickPoint=null;renderObjectCanvas();
-      status(`${additive?'Objek ditambahkan':'AI SAM selesai'} · ${Math.round(pixels/plane*100)}% area objek baru${additive?' digabung dengan seleksi sebelumnya':''}. Rapikan mask merah bila perlu.`);
+      status((additive?'Objek ditambahkan':'AI SAM selesai')+' · '+Math.round(pixels/plane*100)+'% area mask. Kotak dipakai sebagai prompt batas; rapikan sedikit tepi merah bila diperlukan.');
     };
     const runGrabCut=async()=>{
       if(!sourceCanvas)throw new Error('Pilih foto terlebih dahulu.');
@@ -697,11 +760,11 @@
     const setBusy=(button,busy,label)=>{button.disabled=busy;button.dataset.label??=button.textContent;if(busy)button.textContent=label;else button.textContent=button.dataset.label};
 
     $('mediaFile').onchange=async()=>{
-      selected=$('mediaFile').files[0]||null;if(previewUrl)releaseUrl(previewUrl);previewUrl=selected?URL.createObjectURL(selected):null;clearOutput();$('mediaMeta').textContent=selected?`${selected.name} · ${(selected.size/1048576).toFixed(2)} MB · ${selected.type||'unknown'}`:'Belum ada file dipilih.';$('mediaProcess').disabled=!selected;
-      if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;$('mediaProcess').hidden=true;sourceCanvas=maskCanvas=maskCtx=displayCanvas=displayCtx=overlayCanvas=overlayCtx=null;brushHistory=[];boxRect=null;pickPoint=null;lassoPoints=[];if(selected?.type.startsWith('image/')){try{await setupObjectImage(selected)}catch(e){status(e.message||'Foto gagal dimuat.')}}else if(selected?.type.startsWith('video/')){$('videoBgControls').hidden=false;$('mediaProcess').hidden=false;$('mediaProcess').textContent='REMOVE VIDEO BACKGROUND ↗';status('Video siap. Engine bawaan RFHT memisahkan manusia; untuk objek bebas gunakan SAM 2 desktop melalui tautan di atas.');}else if(selected)status('Format file tidak didukung. Gunakan gambar atau video.');}
-      else{if(selected?.type.startsWith('image/'))status('Foto siap diproses.');else if(selected?.type.startsWith('video/'))status('Video siap diproses.');else if(selected)status('Format file tidak didukung.');$('mediaProcess').hidden=false;$('mediaPreview').innerHTML=selected?`<p class="field-help">File siap diproses: ${escapeHTML(selected.name)}</p>`:'<p class="field-help">Preview hasil akan muncul di sini.</p>'}
+      selected=$('mediaFile').files[0]||null;clearOutput();if(previewUrl)releaseUrl(previewUrl);previewUrl=selected?URL.createObjectURL(selected):null;$('mediaMeta').textContent=selected?`${selected.name} · ${(selected.size/1048576).toFixed(2)} MB · ${selected.type||'unknown'}`:'Belum ada file dipilih.';$('mediaProcess').disabled=!selected;
+      if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;$('mediaProcess').hidden=true;sourceCanvas=maskCanvas=maskCtx=displayCanvas=displayCtx=overlayCanvas=overlayCtx=null;brushHistory=[];boxRect=null;pickPoint=null;lassoPoints=[];if(selected?.type.startsWith('image/')){try{await setupObjectImage(selected)}catch(e){status(e.message||'Foto gagal dimuat.')}}else if(selected?.type.startsWith('video/')){$('videoBgControls').hidden=false;$('mediaProcess').hidden=false;$('mediaProcess').textContent='REMOVE VIDEO BACKGROUND ↗';showInputPreview(selected);status('Video siap. Putar preview untuk memeriksa file asli sebelum menghapus background. Mode bawaan RFHT menghapus latar manusia per frame dengan audio asli. Tracking objek bebas pada video masih melalui tool SAM 2 eksternal yang tersedia di tautan desktop.');}else if(selected)status('Format file tidak didukung. Gunakan gambar atau video.');}
+      else{if(selected?.type.startsWith('image/'))status('Foto siap diproses.');else if(selected?.type.startsWith('video/'))status('Video siap diproses. Putar preview untuk memeriksa video asli sebelum enhancement.');else if(selected)status('Format file tidak didukung.');$('mediaProcess').hidden=false;if(selected&&(selected.type.startsWith('video/')||selected.type.startsWith('image/')))showInputPreview(selected);else $('mediaPreview').innerHTML=selected?`<p class="field-help">File siap diproses: ${escapeHTML(selected.name)}</p>`:'<p class="field-help">Preview hasil akan muncul di sini.</p>'}
     };
-    $('mediaReset').onclick=()=>{selected=null;$('mediaFile').value='';if(previewUrl)releaseUrl(previewUrl);previewUrl=null;clearOutput();$('mediaMeta').textContent='Belum ada file dipilih.';$('mediaProcess').disabled=true;$('mediaProcess').hidden=isObjectStudio;if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;sourceCanvas=maskCanvas=maskCtx=displayCanvas=displayCtx=overlayCanvas=overlayCtx=null;brushHistory=[];boxRect=null;pickPoint=null;lassoPoints=[]}$('mediaStatus').textContent='File belum diproses.'};
+    $('mediaReset').onclick=()=>{selected=null;$('mediaFile').value='';clearOutput();if(previewUrl)releaseUrl(previewUrl);previewUrl=null;$('mediaMeta').textContent='Belum ada file dipilih.';$('mediaProcess').disabled=true;$('mediaProcess').hidden=isObjectStudio;if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;sourceCanvas=maskCanvas=maskCtx=displayCanvas=displayCtx=overlayCanvas=overlayCtx=null;brushHistory=[];boxRect=null;pickPoint=null;lassoPoints=[]}$('mediaStatus').textContent='File belum diproses.'};
     $('hdSharp')?.addEventListener('input',()=> $('hdSharpLabel').textContent=$('hdSharp').value+'%');
     if(isObjectStudio){
       $('objectBrushSize').addEventListener('input',()=>{$('objectBrushLabel').textContent=$('objectBrushSize').value+' px';if(pickPoint)renderObjectCanvas()});
@@ -721,7 +784,7 @@
       $('objectSmartFill').onclick=async()=>{const b=$('objectSmartFill');setBusy(b,true,'SMART FILL…');try{await removeObject()}catch(e){console.error(e);status(e.message||'Smart Fill gagal.');toast(e.message||'Smart Fill gagal.')}finally{setBusy(b,false)}};
       $('objectKeep').onclick=async()=>{const b=$('objectKeep');setBusy(b,true,'EXPORTING…');try{await keepObject()}catch(e){console.error(e);status(e.message||'Objek tidak berhasil dipisahkan.');toast(e.message||'Ekspor PNG gagal.')}finally{setBusy(b,false)}};
     }
-    $('mediaProcess').onclick=async()=>{if(!selected)return;if(selected.type.startsWith('video/')&&selected.size>(isObjectStudio?40:80)*1024*1024){status(`Video terlalu besar. Maksimum ${isObjectStudio?40:80} MB untuk proses browser.`);return}const b=$('mediaProcess');b.disabled=true;b.textContent='PROCESSING…';status('Menyiapkan mesin lokal…');clearOutput();try{if(selected.type.startsWith('image/')){const blob=await enhancePhoto(selected);const url=URL.createObjectURL(blob);resultUrl=url;$('mediaPreview').innerHTML=`<img class="output-image" alt="Hasil pemrosesan" src="${url}"><p class="field-help">${(blob.size/1048576).toFixed(2)} MB · Image output</p>`;$('mediaDownload').href=url;$('mediaDownload').download='rfht-hd-enhanced.png';$('mediaDownload').hidden=false;status('Pemrosesan foto selesai.')}else if(selected.type.startsWith('video/')){const blob=isObjectStudio?await processVideoBackground(selected):await processVideoEnhance(selected);const url=URL.createObjectURL(blob);resultUrl=url;$('mediaPreview').innerHTML=`<video controls playsinline style="width:100%;max-height:380px;background:#111" src="${url}"></video><p class="field-help">WebM · ${(blob.size/1048576).toFixed(2)} MB</p>`;$('mediaDownload').href=url;$('mediaDownload').download=isObjectStudio?'rfht-video-background-removed.webm':'rfht-hd-video.webm';$('mediaDownload').hidden=false;status('Pemrosesan video selesai. Periksa audio dan hasil pada perangkatmu.')}else throw new Error('Format file belum didukung.')}catch(e){console.error(e);status(e.message||'Pemrosesan gagal.');toast(e.message||'Media gagal diproses.')}finally{b.disabled=false;b.textContent=isObjectStudio?'REMOVE VIDEO BACKGROUND ↗':'ENHANCE MEDIA ↗'}};
+    $('mediaProcess').onclick=async()=>{if(!selected)return;if(selected.type.startsWith('video/')&&selected.size>(isObjectStudio?40:80)*1024*1024){status(`Video terlalu besar. Maksimum ${isObjectStudio?40:80} MB untuk proses browser.`);return}const b=$('mediaProcess');b.disabled=true;b.textContent='PROCESSING…';status('Menyiapkan mesin lokal…');if(resultUrl)releaseUrl(resultUrl);resultUrl=null;$('mediaDownload').hidden=true;if(selected.type.startsWith('video/')||(!isObjectStudio&&selected.type.startsWith('image/')))showInputPreview(selected);try{if(selected.type.startsWith('image/')){const blob=await enhancePhoto(selected);const url=URL.createObjectURL(blob);resultUrl=url;$('mediaPreview').innerHTML=`<img class="output-image" alt="Hasil pemrosesan" src="${url}"><p class="field-help">${(blob.size/1048576).toFixed(2)} MB · Image output</p>`;$('mediaDownload').href=url;$('mediaDownload').download='rfht-hd-enhanced.png';$('mediaDownload').hidden=false;status('Pemrosesan foto selesai.')}else if(selected.type.startsWith('video/')){const blob=isObjectStudio?await processVideoBackground(selected):await processVideoEnhance(selected);const url=URL.createObjectURL(blob);resultUrl=url;$('mediaPreview').innerHTML=`<video controls playsinline style="width:100%;max-height:380px;background:#111" src="${url}"></video><p class="field-help">WebM · ${(blob.size/1048576).toFixed(2)} MB</p>`;$('mediaDownload').href=url;$('mediaDownload').download=isObjectStudio?'rfht-video-background-removed.webm':'rfht-hd-video.webm';$('mediaDownload').hidden=false;status('Pemrosesan video selesai. Periksa audio dan hasil pada perangkatmu.')}else throw new Error('Format file belum didukung.')}catch(e){console.error(e);status(e.message||'Pemrosesan gagal.');toast(e.message||'Media gagal diproses.')}finally{b.disabled=false;b.textContent=isObjectStudio?'REMOVE VIDEO BACKGROUND ↗':'ENHANCE MEDIA ↗'}};
   }
 
   function paceSeconds(value){const m=String(value).trim().match(/^(\d{1,2}):(\d{1,2})$/);if(!m)return NaN;return Number(m[1])*60+Number(m[2])}
@@ -846,103 +909,205 @@
     setTemplate("summary");
   }
   function setupConverter(){if(!$("convertFile"))return;let selected=null;$("convertFile").onchange=()=>{selected=$("convertFile").files[0]||null;$("convertMeta").textContent=selected?`${selected.name} · ${(selected.size/1048576).toFixed(2)} MB`:"Belum ada file dipilih.";$("convertRun").disabled=!selected;$("convertDownload").hidden=true};$("convertQuality").oninput=()=>$("qualityLabel").textContent=$("convertQuality").value+"%";$("convertRun").onclick=async()=>{if(!selected)return;try{const bmp=await createImageBitmap(selected);if(bmp.width*bmp.height>40000000)throw new Error("Gambar terlalu besar untuk diproses di browser ini.");const canvas=document.createElement("canvas");canvas.width=bmp.width;canvas.height=bmp.height;const ctx=canvas.getContext("2d");const format=$("convertFormat").value;if(format==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(bmp,0,0);const q=Number($("convertQuality").value)/100;canvas.toBlob(blob=>{if(!blob){toast("Browser tidak mendukung format output ini.");return}const url=URL.createObjectURL(blob),ext=format==="image/jpeg"?"jpg":format.split("/")[1];$("convertPreview").innerHTML=`<img class="output-image" alt="Hasil konversi" src="${url}"><p class="field-help">${canvas.width} × ${canvas.height} px · ${(blob.size/1048576).toFixed(2)} MB</p>`;const a=$("convertDownload");a.href=url;a.download="rfht-converted."+ext;a.hidden=false;toast("Konversi gambar selesai.")},format,q);bmp.close()}catch(e){toast(e.message||"Gagal memproses gambar.")}}}
-  // Piper runs locally in the browser. The voice/model is cached by the library in OPFS.
-  let rfhtPiperModulePromise=null;
-  async function loadRfhtPiper(){
-    if(rfhtPiperModulePromise)return rfhtPiperModulePromise;
-    rfhtPiperModulePromise=(async()=>{
-      const sources=[
-        "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm",
-        "https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle"
+  // RFHT local Piper browser engine. This loads the Indonesian Q8 ONNX model directly,
+  // bypassing the old wrapper voice-map that did not include id_ID-news_tts-medium.
+  let rfhtPiperEnginePromise=null,rfhtPiperEngine=null;
+  const RFHT_PIPER_MODEL_BASE="https://huggingface.co/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/";
+  const RFHT_PIPER_CACHE="rfht-piper-indonesia-q8-v14";
+  async function loadRfhtPiperEngine(onProgress=()=>{}){
+    if(rfhtPiperEngine)return rfhtPiperEngine;
+    if(rfhtPiperEnginePromise)return rfhtPiperEnginePromise;
+    rfhtPiperEnginePromise=(async()=>{
+      const loadClassicScript=async(candidates,id,validate)=>{
+        let last=null;
+        for(const src of candidates){
+          try{await loadScriptOnce(src,id);if(validate())return src;throw new Error("Script termuat tetapi modul "+id+" tidak ditemukan.")}
+          catch(e){last=e;console.warn("RFHT dependency CDN fallback:",src,e)}
+        }
+        throw new Error("Dependency "+id+" gagal dimuat. "+(last?.message||"Periksa koneksi."));
+      };
+      await loadClassicScript([
+        "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js",
+        "https://unpkg.com/onnxruntime-web@1.31.1/dist/ort.min.js"
+      ],"ort",()=>!!window.ort?.InferenceSession);
+      const ortBases=[
+        "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/",
+        "https://unpkg.com/onnxruntime-web@1.31.1/dist/"
       ];
-      let lastError=null;
-      for(const src of sources){
+      window.ort.env.wasm.numThreads=1;
+      await loadClassicScript([
+        "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js",
+        "https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js"
+      ],"createPiperPhonemize",()=>typeof window.createPiperPhonemize==="function");
+      const phonemeBases=[
+        "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/",
+        "https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/"
+      ];
+      onProgress("Menyiapkan phonemizer Bahasa Indonesia… aset bahasa dimuat satu kali.");
+      let phonemeLines=[],phonemeModule=null,phonemeError=null;
+      for(const base of phonemeBases){
         try{
-          const imported=await import(src);
-          const api=imported?.default?.predict?imported.default:imported;
-          if(typeof api.predict!=="function")throw new Error("Library Piper termuat tetapi fungsi predict tidak tersedia.");
-          return api;
-        }catch(error){lastError=error;console.warn("RFHT Piper CDN gagal:",src,error)}
+          phonemeModule=await window.createPiperPhonemize({
+            print:line=>{try{phonemeLines.push(JSON.parse(line))}catch(e){console.warn("Piper phoneme line ignored",line)}},
+            printErr:line=>console.warn("[Piper phonemizer]",line),
+            locateFile:file=>base+file
+          });
+          break;
+        }catch(e){phonemeError=e;phonemeLines=[];console.warn("Piper phonemizer asset fallback:",base,e)}
       }
-      throw new Error("Engine TTS gagal dimuat. Periksa internet, gunakan Chrome terbaru, lalu coba lagi. Detail: "+(lastError?.message||"module load failed"));
+      if(!phonemeModule)throw new Error("Piper phonemizer/eSpeak gagal dimuat dari CDN utama maupun cadangan. "+(phonemeError?.message||""));
+      const phonemizer={
+        phonemize(text,language){
+          phonemeLines=[];
+          const code=phonemeModule.callMain(["-l",language,"--input",JSON.stringify(text.map(value=>({text:value}))),"--espeak_data","/espeak-ng-data"]);
+          if(Number.isFinite(code)&&code!==0)throw new Error("Phonemizer Piper berhenti dengan kode "+code+".");
+          const entry=phonemeLines.find(item=>Array.isArray(item?.phoneme_ids));
+          if(!entry)throw new Error("Phonemizer tidak menghasilkan fonem Bahasa Indonesia. Coba ubah tanda baca atau teks.");
+          return entry.phoneme_ids;
+        }
+      };
+      const fetchAsset=async(file,label)=>{
+        const url=RFHT_PIPER_MODEL_BASE+file;
+        if(window.caches){
+          try{const cache=await caches.open(RFHT_PIPER_CACHE),hit=await cache.match(url);if(hit){onProgress(label+" sudah tersimpan di cache browser.");return await hit.arrayBuffer()}}catch(e){console.warn("TTS cache read unavailable",e)}
+        }
+        let response;
+        try{response=await fetch(url,{mode:"cors",cache:"force-cache",credentials:"omit"})}
+        catch(e){throw new Error("Gagal menghubungi Hugging Face untuk "+label+". Periksa koneksi atau DNS, lalu coba lagi. Detail: "+(e?.message||"Failed to fetch"))}
+        if(!response.ok)throw new Error("Unduhan "+label+" gagal (HTTP "+response.status+").");
+        const cacheCopy=response.clone();
+        let buffer;
+        if(response.body?.getReader){
+          const reader=response.body.getReader(),chunks=[];let loaded=0,total=Number(response.headers.get("content-length"))||0;
+          while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;onProgress(total?"Mengunduh "+label+" · "+Math.round(loaded/total*100)+"%":"Mengunduh "+label+" · "+(loaded/1048576).toFixed(1)+" MB")}
+          const joined=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength}buffer=joined.buffer;
+        }else buffer=await response.arrayBuffer();
+        if(!buffer||!buffer.byteLength)throw new Error("File "+label+" kosong.");
+        if(window.caches){try{const cache=await caches.open(RFHT_PIPER_CACHE);await cache.put(url,cacheCopy)}catch(e){console.warn("TTS asset cache write skipped",e)}}
+        return buffer;
+      };
+      onProgress("Mengunduh konfigurasi suara Indonesia…");
+      const configBuffer=await fetchAsset("id_ID-news_tts-medium-q8.onnx.json","konfigurasi suara");
+      const config=JSON.parse(new TextDecoder().decode(configBuffer));
+      onProgress("Mengunduh model neural Indonesia Q8 · sekitar 16 MB…");
+      const modelBuffer=await fetchAsset("id_ID-news_tts-medium-q8.onnx","model suara Indonesia Q8");
+      onProgress("Menyiapkan ONNX Runtime dan model suara…");
+      let session=null,ortError=null;
+      for(const base of ortBases){
+        try{window.ort.env.wasm.wasmPaths=base;session=await window.ort.InferenceSession.create(modelBuffer,{executionProviders:["wasm"]});break}
+        catch(e){ortError=e;console.warn("ONNX Runtime WASM asset fallback:",base,e)}
+      }
+      if(!session)throw new Error("ONNX Runtime WASM gagal dimuat dari CDN utama maupun cadangan. "+(ortError?.message||""));
+      const sampleRate=Number(config?.audio?.sample_rate)||22050;
+      const language=config?.espeak?.voice||"id";
+      const speakerMap=config?.speaker_id_map||{};
+      const eosValues=config?.phoneme_id_map?.["$"]||[2];
+      const eosId=Number(eosValues[0]);
+      const engine={
+        sampleRate,
+        async infer(ids,options={}){
+          const bigIds=BigInt64Array.from(ids,value=>BigInt(value));
+          const feeds={
+            input:new window.ort.Tensor("int64",bigIds,[1,bigIds.length]),
+            input_lengths:new window.ort.Tensor("int64",BigInt64Array.from([BigInt(bigIds.length)]),[1]),
+            scales:new window.ort.Tensor("float32",Float32Array.from([
+              Number(options.noiseScale??config.inference?.noise_scale??0.667),
+              Number(options.lengthScale??config.inference?.length_scale??1),
+              Number(options.noiseW??config.inference?.noise_w??0.8)
+            ]),[3])
+          };
+          if(Object.keys(speakerMap).length)feeds.sid=new window.ort.Tensor("int64",BigInt64Array.from([0n]),[1]);
+          const outputs=await session.run(feeds),pcm=outputs?.output?.data;
+          if(!pcm?.length)throw new Error("Model Piper tidak menghasilkan sampel audio.");
+          return pcm;
+        },
+        async speak(text,options={}){
+          const ids=phonemizer.phonemize([text],language);
+          if(!Array.isArray(ids)||!ids.length)throw new Error("Teks tidak dapat diubah menjadi fonem Bahasa Indonesia.");
+          const sentences=[];let current=[];
+          for(const id of ids){current.push(Number(id));if(Number(id)===eosId){sentences.push(current);current=[]}}
+          if(current.length)sentences.push(current);
+          if(!sentences.length)sentences.push(ids.map(Number));
+          const silence=new Float32Array(Math.round(sampleRate*(Number(options.sentenceSilence)||0.18)));
+          const pieces=[];let total=0;
+          for(let i=0;i<sentences.length;i++){
+            const pcm=await this.infer(sentences[i],options);pieces.push(pcm);total+=pcm.length;
+            if(i<sentences.length-1){pieces.push(silence);total+=silence.length}
+          }
+          const joined=new Float32Array(total);let offset=0;
+          for(const piece of pieces){joined.set(piece,offset);offset+=piece.length}
+          return joined;
+        },
+        dispose(){try{session.release()}catch(e){console.warn("ONNX session cleanup",e)}}
+      };
+      rfhtPiperEngine=engine;
+      onProgress("Voice neural Indonesia siap. Model akan dipakai ulang dari cache browser bila tersedia.");
+      return engine;
     })();
-    try{return await rfhtPiperModulePromise}catch(error){rfhtPiperModulePromise=null;throw error}
+    try{return await rfhtPiperEnginePromise}catch(error){rfhtPiperEnginePromise=null;rfhtPiperEngine=null;throw error}
   }
-  async function preparePiperVoice(api,voiceId,onProgress=()=>{}){
-    if(!voiceId)throw new Error("Pilih model suara Indonesia terlebih dahulu.");
-    if(typeof api.download==="function"){
-      let stored=[];
-      try{stored=typeof api.stored==="function"?await api.stored():[]}catch(e){console.warn("Tidak bisa membaca cache Piper",e)}
-      const exists=Array.isArray(stored)?stored.includes(voiceId):!!stored?.[voiceId];
-      if(!exists){
-        onProgress("Mengunduh model suara Indonesia · sekitar 63 MB pada penggunaan pertama…");
-        await api.download(voiceId,progress=>{
-          const loaded=Number(progress?.loaded)||0,total=Number(progress?.total)||0;
-          if(total>0)onProgress(`Mengunduh model suara · ${Math.min(100,Math.round(loaded/total*100))}% · ${(loaded/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} MB`);
-          else onProgress("Mengunduh model suara Indonesia…");
-        });
-      }
-    }
-    return api;
-  }
-  function splitTtsIntoChunks(input,maxLength=380){
+  function splitTtsIntoChunks(input,maxLength=180){
     const text=String(input||"").replace(/\s+/g," ").trim();
     if(!text)return[];
-    const sentences=text.match(/[^.!?…]+[.!?…]*/g)||[text];
-    const chunks=[];let current="";
-    const pushWords=(part)=>{let line="";for(const word of part.split(/\s+/)){if(!line)line=word;else if((line+" "+word).length<=maxLength)line+=" "+word;else{if(line)chunks.push(line);line=word}}if(line)chunks.push(line)};
-    for(const sentence of sentences){const part=sentence.trim();if(!part)continue;if(part.length>maxLength){if(current){chunks.push(current);current=""}pushWords(part);continue}if(!current)current=part;else if((current+" "+part).length<=maxLength)current+=" "+part;else{chunks.push(current);current=part}}
+    const sentences=text.match(/[^.!?…]+[.!?…]*/g)||[text],chunks=[];let current="";
+    const pushWords=part=>{
+      let line="";
+      for(const word of part.split(/\s+/)){
+        if(word.length>maxLength){if(line){chunks.push(line);line=""}for(let i=0;i<word.length;i+=maxLength)chunks.push(word.slice(i,i+maxLength));continue}
+        if(!line)line=word;else if((line+" "+word).length<=maxLength)line+=" "+word;else{chunks.push(line);line=word}
+      }
+      if(line)chunks.push(line);
+    };
+    for(const sentence of sentences){
+      const part=sentence.trim();if(!part)continue;
+      if(part.length>maxLength){if(current){chunks.push(current);current=""}pushWords(part)}
+      else if(!current)current=part;
+      else if((current+" "+part).length<=maxLength)current+=" "+part;
+      else{chunks.push(current);current=part}
+    }
     if(current)chunks.push(current);
     return chunks;
   }
-  async function readPiperWav(blob){
-    const buffer=await blob.arrayBuffer(),view=new DataView(buffer);
-    const readTag=(offset)=>String.fromCharCode(view.getUint8(offset),view.getUint8(offset+1),view.getUint8(offset+2),view.getUint8(offset+3));
-    if(buffer.byteLength<44||readTag(0)!=="RIFF"||readTag(8)!=="WAVE")throw new Error("Format audio dari Piper bukan WAV RIFF yang dikenal.");
-    let fmt=null,data=null;
-    for(let offset=12;offset+8<=buffer.byteLength;){
-      const tag=readTag(offset),length=view.getUint32(offset+4,true),begin=offset+8,end=Math.min(buffer.byteLength,begin+length);
-      if(tag==="fmt "&&length>=16){fmt={format:view.getUint16(begin,true),channels:view.getUint16(begin+2,true),sampleRate:view.getUint32(begin+4,true),byteRate:view.getUint32(begin+8,true),blockAlign:view.getUint16(begin+12,true),bits:view.getUint16(begin+14,true)}}
-      if(tag==="data")data=new Uint8Array(buffer.slice(begin,end));
-      offset=begin+length+(length%2);
-    }
-    if(!fmt||!data)throw new Error("File WAV dari Piper tidak memiliki bagian format/audio yang lengkap.");
-    return{fmt,data};
+  function pcmToWav(samples,sampleRate){
+    const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
+    const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
+    write(0,"RIFF");view.setUint32(4,36+samples.length*2,true);write(8,"WAVE");write(12,"fmt ");
+    view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);
+    view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,samples.length*2,true);
+    for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);
+    return new Blob([buffer],{type:"audio/wav"});
   }
-  async function combinePiperWavParts(parts){
-    if(parts.length===1)return parts[0];
-    const parsed=[];for(const part of parts)parsed.push(await readPiperWav(part));
-    const base=parsed[0].fmt;
-    if(base.format!==1||base.bits!==16)throw new Error("Engine mengembalikan WAV selain PCM 16-bit. Coba teks lebih pendek agar cukup satu bagian.");
-    for(const part of parsed){const f=part.fmt;if(f.format!==base.format||f.channels!==base.channels||f.sampleRate!==base.sampleRate||f.bits!==base.bits||f.blockAlign!==base.blockAlign)throw new Error("Format audio antarbagian tidak sama sehingga tidak bisa digabung aman.")}
-    const pauseBytes=Math.max(0,Math.round(base.sampleRate*.16)*base.blockAlign),dataBytes=parsed.reduce((sum,x)=>sum+x.data.byteLength,0)+pauseBytes*(parsed.length-1);
-    if(dataBytes>0xffffffff-36)throw new Error("Hasil audio terlalu besar untuk satu file WAV standar.");
-    const output=new ArrayBuffer(44+dataBytes),view=new DataView(output),bytes=new Uint8Array(output);
-    const tag=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
-    tag(0,"RIFF");view.setUint32(4,36+dataBytes,true);tag(8,"WAVE");tag(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,base.format,true);view.setUint16(22,base.channels,true);view.setUint32(24,base.sampleRate,true);view.setUint32(28,base.byteRate,true);view.setUint16(32,base.blockAlign,true);view.setUint16(34,base.bits,true);tag(36,"data");view.setUint32(40,dataBytes,true);
-    let offset=44;for(let i=0;i<parsed.length;i++){bytes.set(parsed[i].data,offset);offset+=parsed[i].data.byteLength;if(i<parsed.length-1)offset+=pauseBytes}
-    return new Blob([output],{type:"audio/wav"});
-  }
-  async function synthesizePiperWav(input,voiceId,onProgress=()=>{},isCancelled=()=>false){
-    const chunks=splitTtsIntoChunks(input,260);
+  async function synthesizePiperWav(input,profileId,onProgress=()=>{},isCancelled=()=>false){
+    const chunks=splitTtsIntoChunks(input,180);
     if(!chunks.length)throw new Error("Masukkan teks sebelum membuat suara.");
-    const piper=await loadRfhtPiper();
-    await preparePiperVoice(piper,voiceId,onProgress);
-    const parts=[];
+    const profiles={
+      news:{lengthScale:.96,noiseScale:.62,noiseW:.78,pause:.28},
+      narrator:{lengthScale:1.12,noiseScale:.58,noiseW:.76,pause:.48},
+      promo:{lengthScale:.86,noiseScale:.72,noiseW:.82,pause:.16}
+    };
+    const selectedProfile=profileId==="id_ID-news_tts-medium"?"narrator":profileId;
+    const profile=profiles[selectedProfile]||profiles.news;
+    const engine=await loadRfhtPiperEngine(onProgress);
+    const rate=Math.max(.75,Math.min(1.25,Number($("ttsRate")?.value)||1));
+    const pieces=[];let total=0;
     for(let i=0;i<chunks.length;i++){
       if(isCancelled())throw new Error("Proses sintesis dihentikan.");
-      onProgress(`Membuat suara · bagian ${i+1}/${chunks.length}…`);
-      const result=await piper.predict({text:chunks[i],voiceId},progress=>{
-        if(progress?.loaded&&progress?.total)onProgress(`Mengunduh model suara · ${Math.round(progress.loaded/progress.total*100)}%`);
+      onProgress("Membuat suara · bagian "+(i+1)+"/"+chunks.length+"…");
+      const pcm=await engine.speak(chunks[i],{
+        lengthScale:profile.lengthScale/rate,
+        noiseScale:profile.noiseScale,
+        noiseW:profile.noiseW,
+        sentenceSilence:profile.pause
       });
-      const part=result instanceof Blob?result:new Blob([result],{type:"audio/wav"});
-      if(!part.size)throw new Error(`Piper menghasilkan audio kosong pada bagian ${i+1}.`);
-      // Validate each returned part before combining; a broken module response must not create a fake download.
-      await readPiperWav(part);
-      parts.push(part);
+      if(!pcm?.length)throw new Error("Bagian audio "+(i+1)+" kosong.");
+      pieces.push(pcm);total+=pcm.length;
+      if(i<chunks.length-1){const pause=new Float32Array(Math.round(engine.sampleRate*profile.pause));pieces.push(pause);total+=pause.length}
     }
-    const blob=await combinePiperWavParts(parts);
-    if(!blob?.size)throw new Error("File WAV hasil sintesis kosong.");
+    if(isCancelled())throw new Error("Proses sintesis dihentikan.");
+    const combined=new Float32Array(total);let offset=0;
+    for(const part of pieces){combined.set(part,offset);offset+=part.length}
+    const blob=pcmToWav(combined,engine.sampleRate);
+    if(!blob.size)throw new Error("WAV hasil sintesis kosong.");
     return blob;
   }
   function setupTts(){
@@ -953,26 +1118,26 @@
     $('ttsRate').oninput=()=>$('ttsRateLabel').textContent=Number($('ttsRate').value).toFixed(2)+"×";
     $('ttsStop').onclick=()=>{generation++;button.disabled=false;prepare.disabled=false;audio.pause();audio.currentTime=0;status.textContent="Pemutaran dihentikan. File WAV yang sudah dibuat tetap tersedia."};
     prepare.onclick=async()=>{
-      prepare.disabled=true;status.textContent="Memuat engine Piper…";
-      try{const api=await loadRfhtPiper();await preparePiperVoice(api,$('ttsVoice').value,msg=>status.textContent=msg);status.textContent="Model suara Indonesia siap dan tersimpan di browser. Sekarang kamu bisa generate kapan saja di perangkat ini.";toast("Model suara siap digunakan.")}
-      catch(e){status.textContent=e.message||"Model suara gagal disiapkan.";toast(e.message||"Model suara gagal disiapkan.")}
+      prepare.disabled=true;status.textContent="Menyiapkan ONNX Runtime, phonemizer, dan model Indonesia…";
+      try{await loadRfhtPiperEngine(msg=>status.textContent=msg);status.textContent="Engine dan model suara Indonesia siap. Aset disimpan di cache browser bila didukung.";toast("Model suara siap digunakan.")}
+      catch(e){console.error("RFHT TTS prepare:",e);status.textContent=e.message||"Model suara gagal disiapkan.";toast(e.message||"Model suara gagal disiapkan.")}
       finally{prepare.disabled=false}
     };
     button.onclick=async()=>{
-      const value=text.value.trim(),voiceId=$('ttsVoice').value;
+      const value=text.value.trim(),profileId=$('ttsVoice').value;
       if(!value){toast("Masukkan teks terlebih dahulu.");return}
       if(value.length>2000){toast("Teks maksimal 2.000 karakter agar aman diproses di HP.");return}
       const runId=++generation;button.disabled=true;prepare.disabled=true;download.hidden=true;audio.hidden=true;
-      status.textContent="Memuat engine Piper… proses pertama akan mengunduh model suara sekitar 63 MB.";
+      status.textContent="Menyiapkan engine TTS Indonesia gratis…";
       try{
-        const blob=await synthesizePiperWav(value,voiceId,msg=>{if(runId===generation)status.textContent=msg},()=>runId!==generation);
+        const blob=await synthesizePiperWav(value,profileId,msg=>{if(runId===generation)status.textContent=msg},()=>runId!==generation);
         if(runId!==generation)return;
         if(audioUrl)URL.revokeObjectURL(audioUrl);
-        audioUrl=URL.createObjectURL(blob);audio.src=audioUrl;audio.playbackRate=Number($('ttsRate').value)||1;audio.hidden=false;
-        download.href=audioUrl;download.hidden=false;download.download="rfht-voice-indonesia.wav";
-        status.textContent=`Selesai · ${(blob.size/1048576).toFixed(2)} MB · WAV PCM · diproses lokal di browser.`;
+        audioUrl=URL.createObjectURL(blob);audio.src=audioUrl;audio.playbackRate=1;audio.hidden=false;
+        download.href=audioUrl;download.hidden=false;download.download="rfht-voice-indonesia-"+profileId+".wav";
+        status.textContent="Selesai · "+(blob.size/1048576).toFixed(2)+" MB · WAV PCM · diproses lokal di browser.";
         audio.play().catch(()=>{});
-      }catch(e){if(runId===generation){console.error(e);status.textContent=e.message||"TTS gagal dibuat.";toast(e.message||"TTS gagal dibuat.")}}
+      }catch(e){if(runId===generation){console.error("RFHT TTS generate:",e);status.textContent=e.message||"TTS gagal dibuat.";toast(e.message||"TTS gagal dibuat.")}}
       finally{if(runId===generation){button.disabled=false;prepare.disabled=false}}
     };
   }
@@ -1149,75 +1314,169 @@
     })();
     try{return await rfhtOpenCvPromise}catch(error){rfhtOpenCvPromise=null;throw error}
   }
-  async function loadSelfieSegmenter(){await loadScriptOnce("https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js","SelfieSegmentation");const segmenter=new window.SelfieSegmentation({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/${file}`});segmenter.setOptions({modelSelection:Number($('bgModel')?.value??1)});return segmenter}
+  async function loadSelfieSegmenter(){
+    const bases=["https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/","https://unpkg.com/@mediapipe/selfie_segmentation@0.1.1675465747/"];
+    let base=null,last=null;
+    for(const candidate of bases){try{await loadScriptOnce(candidate+"selfie_segmentation.js","SelfieSegmentation");base=candidate;break}catch(e){last=e;console.warn("MediaPipe CDN fallback:",candidate,e)}}
+    if(!base||!window.SelfieSegmentation)throw new Error("Library segmentasi video gagal dimuat. Periksa koneksi dan coba ulangi. "+(last?.message||""));
+    const segmenter=new window.SelfieSegmentation({locateFile:file=>base+file});
+    segmenter.setOptions({modelSelection:Number($('bgModel')?.value??1)});
+    return segmenter;
+  }
   async function segmentStill(segmenter,image,canvas,background){canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext("2d");return await new Promise(async(resolve,reject)=>{let done=false;segmenter.onResults(results=>{if(done)return;done=true;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(results.image,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation="destination-in";ctx.drawImage(results.segmentationMask,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation="source-over";resolve()});try{await segmenter.send({image})}catch(e){reject(e)}})}
   async function removePhotoBackground(file){const bmp=await createImageBitmap(file);let seg=null;try{if(bmp.width*bmp.height>12000000)throw new Error("Foto terlalu besar untuk segmentasi di browser. Coba gambar dengan resolusi lebih rendah.");seg=await loadSelfieSegmenter();const canvas=document.createElement("canvas");await segmentStill(seg,bmp,canvas,true);return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Gagal mengekspor PNG.")),"image/png"))}finally{bmp.close?.();await seg?.close?.()}}
-  function videoToCanvas(file,maxSide=1280,upscale=false){return new Promise((resolve,reject)=>{const video=document.createElement("video"),url=URL.createObjectURL(file);video.preload="metadata";video.muted=false;video.playsInline=true;video.onloadedmetadata=()=>{const k=upscale?Math.min(1.5,maxSide/Math.max(video.videoWidth,video.videoHeight)):Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));const canvas=document.createElement("canvas");canvas.width=Math.max(2,Math.round(video.videoWidth*k));canvas.height=Math.max(2,Math.round(video.videoHeight*k));resolve({video,canvas,url})};video.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Video tidak bisa dibaca browser."))};video.src=url})}
-  async function recordVideoCanvas(file,drawFrame,durationMax=180){
-    const {video,canvas,url}=await videoToCanvas(file,Number($('hdVideoQuality')?.value)||1080,true);
-    let stream=null,audioCtx=null,rec=null,stopped=false,frameError=null;
-    try{
-      if(!window.MediaRecorder)throw new Error("Browser ini belum mendukung ekspor WebM. Gunakan Chrome terbaru.");
-      if(video.duration>180)throw new Error("Video maksimal 3 menit untuk menjaga kestabilan pemrosesan di HP. Potong video lalu coba lagi.");
-      await video.play();
-      stream=canvas.captureStream(24);
+  function videoToCanvas(file,maxSide=1280,upscale=false){
+    return new Promise((resolve,reject)=>{
+      const video=document.createElement("video"),url=URL.createObjectURL(file);
+      let settled=false;
+      video.preload="auto";video.muted=false;video.playsInline=true;video.loop=false;
+      const fail=()=>{if(settled)return;settled=true;URL.revokeObjectURL(url);reject(new Error("Video tidak bisa dibaca browser. Coba MP4 H.264 dengan audio AAC."))};
+      video.onloadedmetadata=()=>{
+        if(settled)return;
+        if(!video.videoWidth||!video.videoHeight||!Number.isFinite(video.duration)||video.duration<=0){fail();return}
+        const k=upscale?Math.min(1.5,maxSide/Math.max(video.videoWidth,video.videoHeight)):Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(2,Math.round(video.videoWidth*k));canvas.height=Math.max(2,Math.round(video.videoHeight*k));
+        settled=true;resolve({video,canvas,url});
+      };
+      video.onerror=fail;video.src=url;video.load?.();
+    });
+  }
+  async function recordVideoCanvas(file,drawFrame,durationMax=180,options={}){
+    const maxSide=Math.max(360,Number(options.maxSide)||Number($('hdVideoQuality')?.value)||1080);
+    const fps=Math.max(8,Math.min(30,Number(options.fps)||24));
+    const {video,canvas,url}=await videoToCanvas(file,maxSide,options.upscale!==false);
+    let stream=null,sourceStream=null,audioCtx=null,rec=null,stopped=false,playbackEnded=false,frameError=null,frameCount=0;
+    let frameBusy=false,frameCallback=null,frameTimer=null,safetyTimer=null;
+    let resolveResult,rejectResult;
+    const result=new Promise((resolve,reject)=>{resolveResult=resolve;rejectResult=reject});
+    const cleanupFrameLoop=()=>{
+      if(frameCallback!=null&&typeof video.cancelVideoFrameCallback==='function'){
+        try{video.cancelVideoFrameCallback(frameCallback)}catch{}
+        frameCallback=null;
+      }
+      if(frameTimer){clearTimeout(frameTimer);frameTimer=null;}
+    };
+    const stop=()=>{
+      if(stopped)return;
+      stopped=true;cleanupFrameLoop();
+      if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){rejectResult(e)}}
+    };
+    const renderOneFrame=async()=>{
+      if(stopped||frameBusy||video.readyState<2)return;
+      frameBusy=true;
       try{
-        if(video.captureStream){const audioStream=video.captureStream();audioStream.getAudioTracks().forEach(t=>stream.addTrack(t))}
-        else if(window.AudioContext){audioCtx=new AudioContext();await audioCtx.resume();const source=audioCtx.createMediaElementSource(video),dest=audioCtx.createMediaStreamDestination();source.connect(dest);source.connect(audioCtx.destination);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
-      }catch(e){console.warn("Audio passthrough unavailable",e)}
-      const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-      rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+        await drawFrame(canvas.getContext("2d"),video,canvas.width,canvas.height);
+        frameCount++;
+        const track=stream?.getVideoTracks?.()[0];
+        if(track&&typeof track.requestFrame==='function')track.requestFrame();
+      }catch(e){frameError=e;stop()}
+      finally{frameBusy=false;if(playbackEnded&&!stopped)stop();}
+    };
+    const scheduleFrame=()=>{
+      if(stopped||playbackEnded)return;
+      if(typeof video.requestVideoFrameCallback==='function'){
+        frameCallback=video.requestVideoFrameCallback(async()=>{
+          frameCallback=null;
+          await renderOneFrame();
+          scheduleFrame();
+        });
+      }else{
+        frameTimer=setTimeout(async()=>{
+          frameTimer=null;await renderOneFrame();scheduleFrame();
+        },Math.max(20,Math.round(1000/fps)));
+      }
+    };
+    try{
+      if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Browser ini belum mendukung ekspor video canvas. Gunakan Chrome terbaru.");
+      if(video.duration>durationMax)throw new Error("Video maksimal "+Math.round(durationMax/60)+" menit untuk menjaga kestabilan pemrosesan di HP.");
+      if(video.readyState<2){
+        await new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>reject(new Error("Frame video belum siap setelah 15 detik. Coba MP4 H.264 yang lebih kecil.")),15000);
+          video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve()},{once:true});
+          video.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Gagal membaca frame video."))},{once:true});
+        });
+      }
+      // Draw the actual first frame before starting the recorder; this prevents a blank/static poster-only export.
+      await renderOneFrame();
+      if(frameError)throw frameError;
+      stream=canvas.captureStream(fps);
+      const mime=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+      rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+      const chunks=[];
       rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-      const result=new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("Recorder video gagal."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"video/webm"}))});
-      const stop=()=>{if(!stopped){stopped=true;if(rec&&rec.state!=="inactive")rec.stop()}};
-      video.onended=stop;video.addEventListener("timeupdate",()=>{if(video.currentTime>=durationMax)stop()});
-      rec.start(250);
-      const loop=()=>{if(stopped)return;try{drawFrame(canvas.getContext("2d"),video,canvas.width,canvas.height)}catch(e){frameError=e;stop();return}if(!video.paused&&!video.ended)requestAnimationFrame(loop)};
-      loop();
-      const blob=await result;if(frameError)throw frameError;return blob;
-    }finally{
-      stopped=true;if(rec&&rec.state!=="inactive"){try{rec.stop()}catch{}}
-      stream?.getTracks().forEach(t=>t.stop());await audioCtx?.close().catch(()=>{});video.pause();video.removeAttribute("src");URL.revokeObjectURL(url);
+      rec.onerror=()=>rejectResult(new Error("Perekam video gagal. Coba resolusi atau durasi yang lebih kecil."));
+      rec.onstop=()=>resolveResult(new Blob(chunks,{type:rec.mimeType||"video/webm"}));
+      video.addEventListener("ended",()=>{playbackEnded=true;if(!frameBusy)stop()},{once:true});
+      await video.play();
+      // Capture audio after playback starts; some mobile browsers expose audio tracks only then.
+      try{
+        const capture=video.captureStream||video.mozCaptureStream;
+        if(capture){
+          sourceStream=capture.call(video);
+          const audioTracks=sourceStream.getAudioTracks();
+          audioTracks.forEach(track=>stream.addTrack(track));
+        }
+        if(!stream.getAudioTracks().length&&window.AudioContext){
+          audioCtx=new AudioContext();
+          const source=audioCtx.createMediaElementSource(video),destination=audioCtx.createMediaStreamDestination();
+          source.connect(destination);source.connect(audioCtx.destination);
+          destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+          await audioCtx.resume();
+        }
+      }catch(e){console.warn("Audio passthrough tidak tersedia; video akan diekspor tanpa audio:",e)}
+      rec.start(500);
+      scheduleFrame();
+      safetyTimer=setTimeout(()=>{
+        if(!playbackEnded&&!stopped)frameError=new Error("Pemrosesan melewati batas waktu. Kurangi durasi video lalu coba lagi.");
+        stop();
+      },Math.min((durationMax+15)*1000,Math.max(30000,(video.duration+15)*1000)));
+      const blob=await result;
+      if(frameError)throw frameError;
+      if(!blob||blob.size<1024)throw new Error("Hasil video kosong. Coba MP4 H.264 dengan durasi lebih pendek.");
+      if(frameCount<2&&video.duration>0.25)throw new Error("Hasil hanya memiliki satu frame. Proses video dihentikan agar tidak menghasilkan foto diam.");
+      return blob;
+    }catch(e){stop();throw e}
+    finally{
+      stopped=true;if(safetyTimer)clearTimeout(safetyTimer);cleanupFrameLoop();
+      if(rec&&rec.state!=="inactive"){try{rec.stop()}catch{}}
+      stream?.getTracks().forEach(t=>t.stop());sourceStream?.getTracks().forEach(t=>t.stop());
+      await audioCtx?.close().catch(()=>{});
+      video.pause();video.removeAttribute("src");video.load?.();URL.revokeObjectURL(url);
     }
   }
   async function processVideoEnhance(file){$('mediaStatus').textContent="Merekam hasil upscale video secara real-time. Jangan pindah tab selama proses…";return await recordVideoCanvas(file,(ctx,v,w,h)=>{ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.filter="contrast(1.08) saturate(1.04) brightness(1.01)";ctx.drawImage(v,0,0,w,h);ctx.filter="none"},300)}
   async function processVideoBackground(file){
-    $('mediaStatus').textContent="Memuat model segmentasi dan memproses tiap frame…";
-    if(!window.MediaRecorder)throw new Error("Browser ini belum mendukung ekspor WebM. Gunakan Chrome terbaru.");
+    $('mediaStatus').textContent="Memuat segmentasi video dan menyiapkan frame…";
     if(file.size>40*1024*1024)throw new Error("Video untuk hapus background maksimal 40 MB agar pemrosesan di HP lebih stabil.");
-    const {video,canvas,url}=await videoToCanvas(file,960),ctx=canvas.getContext("2d");
-    if(video.duration>60){video.pause();URL.revokeObjectURL(url);throw new Error("Video untuk hapus background maksimal 60 detik. Potong video lalu coba lagi.")}
-    let seg=null,stream=null,rec=null,safetyTimer=null,stopped=false,frameError=null;
+    let seg=null,processedFrames=0;
     try{
-      seg=await loadSelfieSegmenter();await video.play();
-      stream=canvas.captureStream(15);
-      try{if(video.captureStream)video.captureStream().getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){console.warn("Audio track video tidak tersedia",e)}
-      const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-      rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
-      rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-      const done=new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("Perekaman video gagal."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"video/webm"}))});
-      let finishPlayback;const playbackFinished=new Promise(resolve=>finishPlayback=resolve);
-      video.onended=finishPlayback;safetyTimer=setTimeout(finishPlayback,Math.min(70000,video.duration*1000+8000));rec.start(250);
-      let last=0;
-      const frame=async now=>{
-        if(stopped||video.paused||video.ended)return;
-        if(now-last<65){requestAnimationFrame(frame);return}last=now;
-        try{
-          await new Promise(async(resolve,reject)=>{
-            let settled=false;
-            seg.onResults(r=>{if(settled)return;settled=true;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(r.image,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation="destination-in";ctx.drawImage(r.segmentationMask,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation="destination-over";ctx.fillStyle=$('bgColor').value;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation="source-over";resolve()});
-            try{await seg.send({image:video})}catch(error){if(!settled)reject(error)}
+      seg=await loadSelfieSegmenter();
+      const drawSegmentedFrame=async(ctx,video,w,h)=>{
+        await new Promise((resolve,reject)=>{
+          let settled=false;
+          const timeout=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Segmentasi satu frame terlalu lama. Coba video lebih pendek atau pilih mode lebih ringan."))}},12000);
+          seg.onResults(result=>{
+            if(settled)return;settled=true;clearTimeout(timeout);
+            try{
+              ctx.save();ctx.clearRect(0,0,w,h);
+              ctx.drawImage(result.image||video,0,0,w,h);
+              ctx.globalCompositeOperation="destination-in";
+              ctx.drawImage(result.segmentationMask,0,0,w,h);
+              ctx.globalCompositeOperation="destination-over";
+              ctx.fillStyle=$('bgColor').value||"#17151b";
+              ctx.fillRect(0,0,w,h);
+              ctx.restore();processedFrames++;resolve();
+            }catch(e){ctx.restore();reject(e)}
           });
-        }catch(error){frameError=error;stopped=true;if(rec.state!=="inactive")rec.stop();finishPlayback();return}
-        requestAnimationFrame(frame);
+          Promise.resolve(seg.send({image:video})).catch(error=>{if(!settled){settled=true;clearTimeout(timeout);reject(error)}});
+        });
       };
-      requestAnimationFrame(frame);await playbackFinished;stopped=true;
-      if(rec.state!=="inactive")rec.stop();
-      const blob=await done;if(frameError)throw frameError;return blob;
-    }finally{
-      stopped=true;if(safetyTimer)clearTimeout(safetyTimer);if(rec&&rec.state!=="inactive"){try{rec.stop()}catch{}}
-      stream?.getTracks().forEach(t=>t.stop());await seg?.close?.();video.pause();video.removeAttribute("src");URL.revokeObjectURL(url);
-    }
+      const blob=await recordVideoCanvas(file,drawSegmentedFrame,60,{maxSide:960,fps:15,upscale:false});
+      if(processedFrames<2)throw new Error("Video hanya menghasilkan satu frame yang diproses. Hasil diam dibatalkan; coba video MP4 yang lebih pendek.");
+      $('mediaStatus').textContent="Selesai · "+processedFrames+" frame diproses · audio asli diteruskan jika didukung browser.";
+      return blob;
+    }finally{await seg?.close?.()}
   }
 
   // ---------- AI-assisted Motion Studio and constrained 3D renderer ----------
