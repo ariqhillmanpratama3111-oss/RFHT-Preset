@@ -91,35 +91,38 @@ Isi URL yang sudah kamu siapkan. Contoh: `discord: "https://discord.gg/INVITE"`.
 - Cross-check mendukung DOCX, PDF, TXT, dan Markdown (maksimum 15 MB; PDF dibaca sampai 35 halaman pertama).
 - Pemeriksaan struktur lokal berjalan tanpa API. Pemeriksaan bahasa dan saran yang lebih mendalam dapat memakai koneksi AI milik pengguna sendiri.
 
-### HD Enhancer & Background Remover
+### HD Enhancer & Object Studio
 
-- Foto: pembesaran berbasis Canvas dengan interpolasi dan sharpening ringan; keluaran PNG.
-- Video: resize/re-encode dan penyesuaian gambar; keluaran WebM. Video dapat diproses sampai target sisi terpanjang 720p atau 1080p dengan batas pembesaran 1,5x.
-- Foto: segmentasi subjek manusia dan ekspor PNG transparan.
-- Video: segmentasi subjek manusia per frame, latar diganti warna pilihan, dan ekspor WebM.
-- Semua pemrosesan media berjalan di browser perangkat pengguna. Proses video cukup berat; gunakan klip pendek dan resolusi lebih rendah di HP dengan RAM terbatas.
+- Foto HD: pembesaran berbasis Canvas, interpolasi, dan sharpening ringan; keluaran PNG. Ini bukan AI super-resolution.
+- Video HD: resize/re-encode, koreksi visual ringan, dan ekspor WebM. Pemrosesan berjalan di browser, maksimal 3 menit/80 MB, sehingga performa bergantung pada perangkat.
+- Foto Object Studio: **AI SAM (Segment Anything / SlimSAM)** memilih objek dari titik yang diketuk atau titik tengah kotak. Dapat memilih manusia, hewan, kendaraan, produk, atau benda lain, bukan hanya manusia. Tombol **AI Add Object** menggabungkan beberapa objek ke dalam satu mask.
+- Mask bisa dirapikan dengan brush, eraser, lasso, ukuran kuas yang dapat diubah, undo, dan clear. Manual GrabCut dan Smart Fill tetap dipertahankan sebagai fallback.
+- **AI Remove Object** memakai model **LaMa ONNX** untuk mengisi area terpilih. Model sekitar 37 MB dan dijalankan lokal di browser; perlu internet pada unduhan pertama. Lisensi model SlimSAM dan LaMa Apache-2.0.
+- **Remove Background / isolate object** mengekspor objek terpilih sebagai PNG transparan dengan tepi diperhalus.
+- Foto diproses pada kanvas sisi terpanjang maksimum 1.400 px dan sekitar 1,6 megapiksel untuk menjaga beban memori. Model SAM dan LaMa dimuat saat pertama kali digunakan dan kemudian dapat memanfaatkan cache browser.
+- Video di RFHT tetap memiliki segmentasi manusia per frame. Untuk tracking objek bebas pada video, UI menyediakan tautan ke tracker SAM 2.1 gratis pihak ketiga yang berjalan di browser desktop Chrome/Edge. Model video sekitar 190 MB dan mobile dinonaktifkan oleh penyedia tool karena kebutuhan memori/komputasi. Jangan menganggap ini fitur native RFHT.
 
-**Batas kualitas:** HD Enhancer versi ini bukan AI super-resolution dan tidak dapat memulihkan detail yang tidak ada pada file sumber. Background Remover memakai segmentasi manusia, bukan penghapus latar universal untuk benda, logo, atau produk. Akurasi tepi rambut dan gerakan cepat dapat bervariasi.
+**Batas kualitas:** AI segmentation/inpainting membantu pada banyak objek, tetapi hasil tetap dipengaruhi pencahayaan, objek yang saling menumpuk, motion blur, ukuran mask, dan tekstur latar. LaMa bekerja pada patch 512×512; objek sangat besar atau latar rumit mungkin perlu seleksi beberapa bagian atau retouch lanjutan. SAM memberi mask dari prompt titik, bukan identifikasi semantik nama benda. Video object tracking universal belum berjalan langsung di Worker/RFHT; pilihan SAM 2 eksternal membutuhkan desktop. Proses model lokal bisa kehabisan memori pada perangkat dengan RAM kecil.
 
 ### TTS gratis
 
 - Menggunakan Piper TTS di browser, bukan suara bawaan Google atau browser.
-- **News TTS** (perempuan) tersedia langsung melalui engine RFHT dan menghasilkan WAV di browser.
-- **Indo Goreng** (laki-laki, model komunitas) disediakan sebagai tautan percobaan gratis di PiperHub karena belum terdaftar pada katalog bawaan engine browser RFHT; sintesisnya dilakukan di halaman PiperHub, bukan dari tombol Generate RFHT.
-- Audio hasil sintesis dapat diunduh sebagai WAV.
-- Model perlu diunduh saat penggunaan awal dan membutuhkan ruang penyimpanan/performa perangkat. Hasil dan dukungan model bergantung pada browser, WebAssembly/WebGPU, serta ketersediaan model.
-- Model News TTS resmi menggunakan lisensi MIT. Lisensi Indo Goreng belum disebutkan pada katalog, jadi jangan menganggapnya bebas untuk penggunaan komersial.
+- Model Indonesia `id_ID-news_tts-medium` dipakai sebagai suara perempuan yang lembut. Katalog engine yang dipasang hanya menampilkan satu model Indonesia; slider speed mengubah tempo playback, bukan identitas/karakter suara.
+- Tombol **Download Voice Model** menyiapkan model terlebih dahulu. Library akan menyimpan model pada penyimpanan browser (OPFS) bila didukung.
+- Generate membagi teks menjadi bagian pendek, memvalidasi format WAV tiap bagian, lalu menggabungkannya menjadi satu PCM WAV. TTS tidak membutuhkan API key atau biaya per karakter.
+- Model sekitar 63 MB dan perlu internet pada unduhan pertama. Sintesis berjalan lokal; ketersediaan CDN, OPFS, WebAssembly, RAM, serta kompatibilitas browser menentukan keberhasilannya. File audio hasil dapat diputar dan diunduh.
+- Model News TTS Indonesia tersedia di katalog Piper dengan lisensi MIT.
 
 ### AI Motion Studio
 
-- Form cerita: judul, arah cerita, suasana, gaya visual, durasi, dan rasio.
-- Menghasilkan draft narrative dan storyboard. Tanpa API AI, RFHT tetap menyediakan draft lokal sederhana.
-- Koneksi provider AI kompatibel OpenAI melalui API key milik pengguna sendiri. Endpoint harus HTTPS dan mengizinkan CORS dari browser.
-- Video referensi dapat dianalisis dengan mengambil beberapa frame contoh; file video utuh tidak diunggah ke endpoint AI oleh fitur analisis frame ini.
-- Menyimpan draft dan storyboard ke penyimpanan lokal browser agar dapat dilanjutkan pada kunjungan berikutnya. File referensi dan audio harus dipilih ulang setelah halaman dimuat ulang.
-- Renderer 3D prosedural berbasis Three.js dapat membuat preview dan mengekspor video WebM; audio pengguna dapat dimasukkan ke hasil render.
+- Form cerita berisi judul, genre, mood, arah alur, dunia/karakter, gaya visual, rasio, durasi, dan video referensi.
+- Membuat narrative dan storyboard dengan AI provider OpenAI-compatible milik pengguna (API key sendiri) atau membuat draft lokal sederhana bila belum mengatur AI.
+- Video referensi dianalisis dari beberapa frame yang dipilih; tidak direkonstruksi otomatis menjadi video identik.
+- Progres teks/storyboard disimpan di browser. File audio/video harus dipilih ulang setelah sesi browser dimuat ulang.
+- Dapat membuat voice-over narrative memakai Piper TTS Indonesia gratis atau menggunakan audio upload sendiri.
+- Renderer Three.js menghasilkan animasi 3D prosedural berdasarkan bentuk, warna, durasi, dan storyboard. Video bisa diekspor sebagai WebM; voice-over ikut dimasukkan bila browser mengizinkan capture audio.
 
-**Batas kualitas:** Motion Studio versi ini bukan generator AI video 3D penuh dan tidak merekonstruksi gerakan referensi secara identik. AI membantu menyusun cerita/storyboard dan membaca beberapa frame referensi; hasil 3D dirender dari bentuk dan animasi prosedural yang tersedia.
+**Batas kualitas:** Motion Studio adalah alur AI-assisted script/storyboard + procedural 3D, bukan model generatif text-to-video atau sistem pembuat karakter 3D photorealistic. Performa 3D dan ekspor WebM bergantung pada browser/GPU; tetap buka tab hingga ekspor selesai.
 
 ### Keamanan koneksi AI
 
@@ -144,7 +147,7 @@ Isi URL yang sudah kamu siapkan. Contoh: `discord: "https://discord.gg/INVITE"`.
 
 1. Pertahankan secret Worker yang sudah tersimpan di Cloudflare. Jangan menaruh nilai secret di GitHub.
 2. Untuk AI CV/Makalah dan Motion, buka bagian **AI Connection** di halaman fitur, masukkan HTTPS endpoint, model ID, dan API key milik provider yang mendukung format OpenAI Chat Completions serta CORS.
-3. TTS Piper tidak membutuhkan API key.
+3. TTS Piper tidak membutuhkan API key. RFHT menyiapkan model dengan API download resmi library sebelum sintesis, memvalidasi WAV, dan menggabungkan bagian. Penggunaan pertama membutuhkan internet; cache model berada di browser.
 4. Setelah mengubah `index.html`, jalankan `npm run build:worker` agar halaman yang di-embed dalam `worker.js` ikut disinkronkan.
 5. Deploy melalui integrasi Cloudflare Workers yang sudah terhubung dengan repository atau jalankan `npm run deploy` dari lingkungan lokal.
 
