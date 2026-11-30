@@ -337,7 +337,7 @@
     {id:"downloader",num:"02",title:"TikTok Downloader",desc:"Ambil video MP4 standar, HD jika tersedia, atau audio MP3 dari video publik.",cat:"Creator tools",glyph:"↓",status:"CORE"},
     {id:"cv-docs",num:"03",title:"CV & Makalah",desc:"Buat DOCX editable dan cross-check isi CV/Makalah lewat pemeriksaan lokal atau AI milikmu.",cat:"Productivity",glyph:"CV",status:"DOCX + AI REVIEW"},
     {id:"ai-skills",num:"04",title:"AI Skill Tools",desc:"Unduh paket Agent Skills berformat SKILL.md untuk dipasang pada AI agent yang mendukungnya.",cat:"AI studio",glyph:"AI",status:"INSTALLABLE SKILLS"},
-    {id:"bg-remover",num:"05",title:"Background Remover",desc:"Pilih dan hapus objek apa pun pada foto, atau pisahkan objek menjadi PNG transparan. Video mendukung segmentasi manusia.",cat:"Media lab",glyph:"BG",status:"LOCAL SEGMENTATION"},
+    {id:"bg-remover",num:"05",title:"Background Remover",desc:"Pilih dan hapus objek pada foto, atau pisahkan objek menjadi PNG transparan. Video memakai segmentasi manusia dengan stabilisasi mask dan perapihan tepi.",cat:"Media lab",glyph:"BG",status:"LOCAL SEGMENTATION"},
     {id:"hd-enhancer",num:"06",title:"HD Enhancer",desc:"Upscale foto/video dan atur ketajaman tanpa mengunggah file ke server.",cat:"Media lab",glyph:"HD",status:"LOCAL UPSCALE"},
     {id:"fake-strava",num:"07",title:"Fake Strava Studio",desc:"Rancang kartu aktivitas olahraga fiktif dengan rute, jarak, pace, waktu, dan foto.",cat:"Creator tools",glyph:"↗",status:"BROWSER TOOL"},
     {id:"prompt",num:"08",title:"AI Prompt Builder",desc:"Susun prompt visual lebih detail berdasarkan subjek, suasana, kamera, gaya, dan cahaya.",cat:"AI studio",glyph:"✳",status:"BROWSER TOOL"},
@@ -349,6 +349,97 @@
     {id:"converter",num:"14",title:"File Converter",desc:"Ubah gambar PNG, JPG, dan WEBP langsung di browser tanpa upload ke server.",cat:"Utilities",glyph:"⇄",status:"BROWSER TOOL"},
     {id:"tts",num:"15",title:"Text to Speech",desc:"Generate suara neural Indonesia dengan Piper lokal dan ekspor WAV tanpa biaya per karakter.",cat:"AI studio",glyph:"声",status:"FREE LOCAL TTS"}
   ];
+  // Portable Agent Skills catalog. Each item is exported as a real SKILL.md package.
+  const makeAgentSkill = (name, title, summary, description, instructions, referenceName, referenceContent) => ({
+    name, title, summary,
+    files: {
+      "SKILL.md": `---\nname: ${name}\ndescription: ${description}\n---\n\n# ${title}\n\n${instructions}\n`,
+      [`references/${referenceName}`]: referenceContent
+    }
+  });
+  const AGENT_SKILLS = [
+    makeAgentSkill(
+      "web-frontend-engineering", "Web Frontend Engineering",
+      "Rancang dan kembangkan halaman web yang responsif, maintainable, dan siap diuji.",
+      "Plan, implement, and review maintainable frontend features using the project's existing stack and conventions.",
+      `## When to use\nUse this skill for HTML, CSS, JavaScript, component architecture, routing, forms, state, and frontend feature work.\n\n## Workflow\n1. Inspect the existing project structure, entry points, dependencies, and design conventions before proposing changes.\n2. Restate the expected user behavior and identify the files that own it.\n3. Prefer the project's current stack and patterns; do not introduce a framework or dependency without a concrete reason.\n4. Implement the smallest coherent change, including responsive states, loading states, empty states, and useful error messages.\n5. Check keyboard use, semantic HTML, readable contrast, and small-screen layouts.\n6. Run available syntax, build, and test commands. Report anything that could not be tested.\n\n## Guardrails\n- Preserve unrelated features and existing user data.\n- Do not claim a deployment or live test unless it actually happened.\n- Do not place secrets or private tokens in frontend code.\n- Keep mobile performance in mind; avoid unnecessary animation and oversized assets.\n\n## Output\nSummarize the files changed, behavior added, checks run, and remaining limitations.`,
+      "frontend-review-checklist.md",
+      `# Frontend Review Checklist\n\n- [ ] Existing architecture and conventions were inspected\n- [ ] Primary flow works with mouse, touch, and keyboard\n- [ ] Layout remains usable on narrow screens\n- [ ] Loading, empty, success, and error states are clear\n- [ ] Inputs have labels and useful validation\n- [ ] No secrets are exposed in client code\n- [ ] Assets and effects are appropriate for low-memory devices\n- [ ] Syntax/build checks were run and results are reported\n`
+    ),
+    makeAgentSkill(
+      "javascript-debugging", "JavaScript Debugging",
+      "Telusuri bug JavaScript dari gejala ke akar masalah, lalu perbaiki dengan perubahan terukur.",
+      "Diagnose JavaScript runtime, event, asynchronous, and browser compatibility bugs with evidence and regression checks.",
+      `## When to use\nUse this skill when a page, button, event handler, API call, or browser feature does not behave as expected.\n\n## Workflow\n1. Reproduce the reported symptom and note the exact route, action, and expected result.\n2. Read the relevant call path from UI event to state change or output.\n3. Check for runtime errors, missing identifiers, stale DOM references, duplicate listeners, incorrect selectors, and rejected promises.\n4. Identify the earliest failing statement rather than patching only the visible symptom.\n5. Apply a minimal fix with null checks and user-facing failure handling where appropriate.\n6. Add a regression check that would fail if the same root cause returns.\n\n## Guardrails\n- Do not silence exceptions with empty catch blocks.\n- Do not replace a real implementation with a fake success state.\n- Preserve existing routes, feature IDs, and data contracts unless a change is necessary.\n- Distinguish static checks from real browser/device testing.\n\n## Output\nExplain the root cause, exact fix, tests performed, and untested environments.`,
+      "debugging-checklist.md",
+      `# Browser Debugging Checklist\n\n- [ ] Reproduce the issue from a clean page load\n- [ ] Inspect the browser console for the first exception\n- [ ] Trace the clicked element to its event handler\n- [ ] Confirm the target element exists after rendering\n- [ ] Confirm referenced data and functions are declared\n- [ ] Check route/hash changes and rerender timing\n- [ ] Check async errors and network responses\n- [ ] Add a regression test or static assertion\n- [ ] Verify no unrelated feature was removed\n`
+    ),
+    makeAgentSkill(
+      "responsive-interface-design", "Responsive Interface Design",
+      "Audit dan tingkatkan hierarki visual, keterbacaan, interaksi, dan layout mobile.",
+      "Design and review responsive interfaces with clear hierarchy, accessible interactions, and restrained visual effects.",
+      `## When to use\nUse this skill for interface redesigns, visual audits, design systems, navigation, cards, dashboards, and mobile layouts.\n\n## Workflow\n1. Identify the primary task and the information users need first.\n2. Establish hierarchy through spacing, typography, alignment, and contrast before adding decoration.\n3. Define small-screen behavior explicitly; do not merely shrink desktop layouts.\n4. Make controls visibly interactive and large enough for touch.\n5. Use consistent tokens for color, radius, spacing, and type scale.\n6. Respect reduced-motion preferences and provide non-animated alternatives.\n\n## Guardrails\n- Avoid generic template patterns when the project already has a distinct visual identity.\n- Avoid tiny labels, crowded cards, excessive gradients, and effects that obscure content.\n- Do not use color alone to communicate status.\n- Keep visual changes aligned with the existing brand unless a redesign is requested.\n\n## Output\nProvide the visual rationale, responsive behavior, accessibility considerations, and implementation notes.`,
+      "interface-audit.md",
+      `# Interface Audit\n\n- [ ] The main action is obvious without explanation\n- [ ] Headings and body text have clear hierarchy\n- [ ] Text remains readable at 320–360 px viewport width\n- [ ] Touch controls have comfortable spacing\n- [ ] Navigation has a clear active state\n- [ ] Forms show labels, errors, and success feedback\n- [ ] Focus states are visible\n- [ ] Reduced motion is respected\n- [ ] Decorative effects do not reduce readability\n`
+    ),
+    makeAgentSkill(
+      "web-performance-accessibility", "Web Performance & Accessibility",
+      "Temukan bottleneck halaman dan perbaiki aksesibilitas tanpa merusak fitur.",
+      "Audit web performance and accessibility, prioritizing measurable bottlenecks and low-risk improvements.",
+      `## When to use\nUse this skill for slow pages, mobile performance, large assets, layout shifts, accessibility reviews, and browser compatibility.\n\n## Workflow\n1. Establish the device class, browser, network conditions, and the slow interaction.\n2. Measure or inspect script size, asset size, long tasks, repeated work, and rendering costs.\n3. Prioritize the largest user-visible bottleneck; avoid premature micro-optimizations.\n4. Prefer lazy loading, bounded image dimensions, reduced work per frame, and cleanup of listeners/media resources.\n5. Check semantic structure, labels, keyboard navigation, focus visibility, and reduced motion.\n6. Re-test the affected flow and report trade-offs.\n\n## Guardrails\n- Do not promise a frame rate or load time without measurement.\n- Do not remove functionality merely to improve a benchmark.\n- Consider memory limits on entry-level Android devices.\n\n## Output\nSeparate measured findings, likely causes, implemented changes, and remaining risks.`,
+      "performance-accessibility-checklist.md",
+      `# Performance & Accessibility Checklist\n\n- [ ] Test on a representative low-end mobile device\n- [ ] Avoid loading heavy models before the user requests them\n- [ ] Revoke object URLs and stop media tracks when finished\n- [ ] Avoid expensive per-frame filters and unnecessary canvas redraws\n- [ ] Bound image/video resolution and processing concurrency\n- [ ] Use semantic controls and associated form labels\n- [ ] Verify keyboard focus and reduced-motion behavior\n- [ ] Report real measurements separately from estimates\n`
+    ),
+    makeAgentSkill(
+      "cv-and-academic-document-review", "CV & Academic Document Review",
+      "Tinjau CV dan makalah dari sisi struktur, kelengkapan, konsistensi, dan kejelasan bahasa.",
+      "Review resumes and academic papers for structure, completeness, consistency, clarity, and citation hygiene without inventing facts.",
+      `## When to use\nUse this skill when reviewing a CV, resume, report, essay, or academic paper.\n\n## Workflow\n1. Identify the document type, intended audience, and requested standard or template.\n2. Review structure and missing sections before line-level wording.\n3. Flag ambiguous, inconsistent, unsupported, or repetitive statements with examples.\n4. For CVs, prioritize truthful impact, relevant skills, readable chronology, and consistent dates.\n5. For academic work, check the connection between title, research questions, discussion, conclusion, and references.\n6. Never invent qualifications, data, sources, quotations, or citations. Mark missing evidence for the author to supply.\n7. Offer a corrected example while preserving the author's meaning and voice.\n\n## Guardrails\n- Treat personal contact information as private; do not expose it in examples.\n- Distinguish language suggestions from factual verification.\n- Do not claim that a citation is valid unless its source was checked.\n\n## Output\nOrganize feedback into critical issues, improvements, optional refinements, and a short prioritized checklist.`,
+      "document-review-rubric.md",
+      `# Document Review Rubric\n\n## CV / Resume\n- [ ] Contact details are present and consistent\n- [ ] Profile summary is specific and truthful\n- [ ] Skills are relevant to the target role\n- [ ] Education, projects, and experience have clear dates\n- [ ] Achievements describe real outcomes where available\n- [ ] Formatting and tense are consistent\n\n## Academic paper\n- [ ] Title matches the scope\n- [ ] Background, problem statement, and objectives align\n- [ ] Discussion is organized into logical sections\n- [ ] Claims and data have traceable citations\n- [ ] Conclusion answers the stated problem\n- [ ] Every cited source appears in the bibliography\n- [ ] No source or factual detail was invented\n`
+    ),
+    makeAgentSkill(
+      "authorized-network-troubleshooting", "Authorized Network Troubleshooting",
+      "Bantu diagnosis jaringan lokal yang dimiliki atau memang diizinkan untuk diuji.",
+      "Diagnose ordinary connectivity and configuration problems on networks the user owns or is explicitly authorized to administer.",
+      `## When to use\nUse this skill for home, school-lab, or workplace network troubleshooting when the user is authorized to access the network.\n\n## Workflow\n1. Clarify the affected device, network type, symptoms, and recent changes.\n2. Start with safe checks: Wi-Fi state, airplane mode, cables, link indicators, IP configuration, gateway reachability, and DNS resolution.\n3. Separate local-device issues from router, access-point, ISP, and application issues.\n4. Suggest one diagnostic step at a time and explain what each result means.\n5. Recommend configuration changes only when the user controls the equipment or has permission.\n6. Document the original settings before proposing changes.\n\n## Guardrails\n- Only assist with systems and networks the user owns or is explicitly authorized to manage.\n- Do not provide instructions for unauthorized access, credential theft, stealth, or bypassing network controls.\n- Avoid exposing passwords, private IP inventories, or other sensitive configuration in public output.\n\n## Output\nGive a safe diagnostic sequence, expected results, and reversible next steps.`,
+      "basic-network-checks.md",
+      `# Basic Network Checks\n\n1. Confirm the device is connected to the intended Wi-Fi or Ethernet network.\n2. Check whether other authorized devices have the same problem.\n3. Confirm the device has a valid IP address and default gateway.\n4. Test access to the local gateway.\n5. Test DNS resolution for a known domain.\n6. Compare with another trusted network when appropriate.\n7. Record changes before restarting or resetting equipment.\n8. Escalate to the network owner or ISP when the fault is outside the user's control.\n`
+    ),
+    makeAgentSkill(
+      "software-engineering-study-mentor", "Software Engineering Study Mentor",
+      "Jelaskan pemrograman dan matematika komputasi bertahap, dengan contoh dan latihan yang mendidik.",
+      "Teach programming and foundational computer science concepts step by step with examples, checks for understanding, and honest feedback.",
+      `## When to use\nUse this skill when learning programming, algorithms, debugging, web development, or the mathematics used in computing.\n\n## Workflow\n1. Determine the learner's current level and what they already understand.\n2. Explain the core idea in plain language before introducing formal terminology.\n3. Work through one small example and show why each step is taken.\n4. Connect the example to a practical programming task.\n5. Ask the learner to try a short next step when practice is appropriate.\n6. Correct misconceptions directly and explain the reasoning.\n\n## Guardrails\n- Do not pretend the learner has mastered a topic after one example.\n- Do not fabricate sources or claim code was executed when it was not.\n- For schoolwork, support understanding and explain the solution rather than hiding the reasoning.\n\n## Output\nUse a simple explanation, worked example, common mistake, and one small practice task when useful.`,
+      "learning-roadmap.md",
+      `# Learning Roadmap\n\n1. Programming fundamentals: values, variables, conditions, loops, functions.\n2. Data structures: arrays, objects, maps, sets, stacks, queues.\n3. Problem solving: decomposition, tracing, edge cases, complexity basics.\n4. Web foundations: HTML semantics, CSS layout, JavaScript, HTTP, JSON.\n5. Software quality: debugging, version control, testing, documentation.\n6. Systems foundations: operating systems, networks, databases, and security basics.\n\nChoose one topic at a time and build small projects to apply it.\n`
+    ),
+    makeAgentSkill(
+      "multimedia-production-planner", "Multimedia Production Planner",
+      "Susun konsep, storyboard, shot list, audio, dan alur editing video secara terstruktur.",
+      "Plan practical multimedia projects with clear concepts, storyboards, shot lists, audio notes, and editing handoffs.",
+      `## When to use\nUse this skill for short videos, explainers, social media edits, motion design, and simple production planning.\n\n## Workflow\n1. Identify audience, platform, aspect ratio, target duration, and purpose.\n2. Write a one-sentence concept and a clear beginning, middle, and ending.\n3. Break the idea into timed scenes with visual action, on-screen text, voice-over, and sound notes.\n4. Keep each shot achievable with the available footage, device, and editing tools.\n5. Plan captions, safe margins, transitions, music levels, and export settings.\n6. Include a review pass for pacing, readability, audio clarity, and platform requirements.\n\n## Guardrails\n- Do not promise photorealistic AI video generation when the available tool only creates a storyboard or procedural animation.\n- Respect licenses and permissions for footage, music, and images.\n- Clearly label simulations and fictional content.\n\n## Output\nProvide a concise creative brief, scene-by-scene storyboard, asset list, and edit checklist.`,
+      "storyboard-template.md",
+      `# Storyboard Template\n\n| Scene | Duration | Visual / action | On-screen text | Voice-over / audio | Transition |\n|---|---:|---|---|---|---|\n| 1 | 0–3 s | Opening visual | Main hook | Short opening line | Cut |\n| 2 | 3–8 s | Show the problem or context | Key point | Supporting narration | Match cut |\n| 3 | 8–15 s | Demonstration or main reveal | Benefit / detail | Main explanation | Motion transition |\n| 4 | 15–20 s | Closing visual | Call to action | Closing line | Fade |\n\nAdjust timings to the actual target duration and footage.\n`
+    )
+    ,makeAgentSkill(
+      "anti-template-web-design", "Anti-Slop Web Design",
+      "Buat website dengan identitas visual yang khas, bukan mengulang template AI yang sama di setiap proyek.",
+      "Create distinctive, intentional web interfaces without repeating generic AI-generated layouts, visual clichés, or component patterns across projects.",
+      `## When to use\nUse this skill whenever designing, generating, redesigning, or reviewing a website or web application. It is especially important when a user says the result looks generic, repetitive, template-like, or like AI slop.\n\n## Core rule\nDo not start from a canned page template. Start from the project's purpose, audience, content, constraints, and personality. A design is successful when its visual decisions make sense for this specific product—not when it resembles a fashionable showcase.\n\n## Workflow\n1. **Inspect before designing.** Review the existing site, routes, content, assets, brand, technical stack, and prior design decisions. Preserve established identity unless the user explicitly asks for a redesign.\n2. **Write a design thesis.** Summarize the product's audience, primary action, emotional tone, information hierarchy, and one visual idea that can guide the composition. Avoid vague adjectives alone; describe what the interface should actually do and look like.\n3. **Choose a composition intentionally.** Select a layout that fits the content: editorial spread, asymmetric split, product workspace, data-dense console, immersive canvas, directory, modular dashboard, storytelling sequence, or another justified structure. Do not default to the same centered hero + floating mockup + three cards + testimonials + FAQ sequence.\n4. **Build a project-specific visual system.** Define a restrained palette, type hierarchy, spacing rhythm, border/radius language, surface treatment, icon style, and image/art direction. Reuse tokens consistently, but do not blindly reuse the same visual system across unrelated projects.\n5. **Avoid visual clichés unless they are explicitly requested and justified.** Watch for excessive purple/blue gradients, random glow, glass on every surface, identical rounded cards, oversized gradient blobs, generic stock dashboards, meaningless badges, fake metrics, invented testimonials, and decorative elements that add no information.\n6. **Make every section earn its place.** Vary section structure according to the information. Use lists, timelines, tables, split panels, diagrams, previews, or focused callouts when they communicate better than another row of cards. Do not add filler sections just to make a page look long.\n7. **Make interaction part of the concept.** Define navigation, hover/focus/pressed states, loading, empty, success, and error states. Use motion only to explain hierarchy, continuity, or feedback; respect reduced-motion preferences.\n8. **Design responsively from the content outward.** Decide what reorders, collapses, scrolls, or disappears on narrow screens. Do not merely squeeze a desktop composition into a phone.\n9. **Run an anti-template review.** Compare sections with one another and with the project's existing pages. Remove repeated patterns that do not serve the content. Check typography, alignment, spacing, contrast, touch targets, and 320–390 px layouts.\n10. **Explain trade-offs.** Report the design thesis, distinctive choices, preserved conventions, responsive behavior, and any items that remain placeholders.\n\n## Guardrails\n- Do not add fake reviews, statistics, client logos, product capabilities, or trust claims. Use clearly labeled placeholders when the user has not supplied real content.\n- Do not change the project's framework or add dependencies just to achieve a visual trend.\n- Do not over-design. Distinctive does not mean chaotic; keep hierarchy and usability clear.\n- Do not use random layouts or random colors on each load. Design variation must be deliberate and repeatable.\n- Do not replace a user's requested reference with a generic interpretation. Extract the reference's structure, motion, typography, and mood accurately while creating original implementation details.\n- Preserve accessibility, semantic HTML, keyboard use, readable contrast, and mobile performance.\n\n## Output\nReturn a concise design thesis, a section-by-section composition plan, project-specific design tokens, responsive rules, implemented changes, and an anti-template QA checklist. Distinguish implemented work from recommendations.` ,
+      "anti-slop-design-audit.md",
+      `# Anti-Slop Design Audit\n\n## Project identity\n- [ ] The audience, primary task, and product personality are explicit\n- [ ] The design thesis is specific enough to guide layout and visual decisions\n- [ ] Existing brand and design conventions were inspected before changing them\n\n## Composition\n- [ ] The page does not default to a generic hero + mockup + three-card layout without a reason\n- [ ] Each section uses the structure best suited to its information\n- [ ] There are no filler sections, fake metrics, invented reviews, or unsupported claims\n- [ ] Repeated cards, pills, gradients, glows, and glass surfaces have a clear purpose\n\n## Visual system\n- [ ] Typography, color, spacing, borders, surfaces, and imagery form a coherent system\n- [ ] The visual metaphor or art direction is appropriate to this product\n- [ ] Icons and illustrations use a consistent visual language\n- [ ] Important content remains more prominent than decoration\n\n## Interaction and responsive behavior\n- [ ] Navigation and primary actions are obvious\n- [ ] Hover, focus, pressed, loading, empty, success, and error states are considered\n- [ ] Motion has a communication purpose and reduced-motion behavior exists\n- [ ] Narrow layouts are intentionally composed, not merely compressed\n- [ ] The page is readable and usable at 320–390 px widths\n\n## Final review\n- [ ] Distinctive decisions are deliberate and repeatable\n- [ ] No content, capability, or credibility claim was fabricated\n- [ ] Existing features and project identity remain intact\n- [ ] Performance and accessibility have been checked\n- [ ] Untested assumptions are clearly disclosed\n`
+    ),
+    makeAgentSkill(
+      "motion-graphics-art-direction", "Motion Graphics Direction",
+      "Susun motion graphic dari brief menjadi konsep, storyboard, timeline, keyframe, tipografi, transisi, dan audio yang saling nyambung.",
+      "Turn a user's motion-graphics brief into a coherent, production-ready visual direction, storyboard, layer timeline, animation specification, and quality-control plan.",
+      `## When to use\nUse this skill to create or direct motion graphics for promos, explainers, title sequences, educational videos, social content, brand films, kinetic typography, product reveals, and animated presentations.\n\n## Workflow\n1. **Lock the brief.** Identify the message, audience, platform, aspect ratio, duration, brand, tone, delivery format, available assets, and call to action. If important details are missing, state sensible assumptions instead of silently inventing facts.\n2. **Find the single core message.** Write one sentence describing what the viewer should understand or feel. Keep secondary messages subordinate. Define the opening hook and final takeaway.\n3. **Create a visual concept.** Choose a visual metaphor, art direction, color logic, typography, graphic language, and motion personality that support the message. Avoid unrelated effects added only to look impressive.\n4. **Build a time-coded storyboard.** For every scene, specify start/end time, purpose, composition, subject, on-screen copy, voice-over, sound, transition, and how it connects to the next scene. Maintain a clear beginning, development, payoff, and ending.\n5. **Design the layer system.** Separate background, main subject, typography, accents, interface/diagram elements, foreground, and particles when needed. Name layers meaningfully and define stacking order so the animation is editable.\n6. **Specify motion precisely.** For important elements, define entrance, hold, exit, anchor point, direction, scale/position/opacity, duration, delay, easing, and overlap. Use consistent easing families; reserve stronger overshoot, blur, shake, or impact for moments that need emphasis.\n7. **Synchronize sound and image.** Mark beats, pauses, impacts, narration phrases, and transition cues on the same timeline. Leave breathing room around important narration. Do not let music, SFX, and voice compete.\n8. **Preserve continuity.** Carry colors, shapes, camera direction, spatial logic, and visual motifs from scene to scene. Every transition should explain a change of topic, location, scale, or energy—not hide an unrelated cut.\n9. **Check platform rules.** Respect aspect ratio, safe margins, caption readability, contrast, flashing limits, subtitle timing, and export requirements. Keep essential text away from platform overlays.\n10. **Plan the actual production.** Match the specification to tools and assets that are truly available. Provide an achievable implementation path. Do not claim a finished video exists when only a script, storyboard, image, or procedural preview has been produced.\n11. **Run a continuity pass.** Review the complete sequence in order for story logic, pacing, typography, edge consistency, audio sync, visual clutter, and a deliberate final frame.\n\n## Required timeline format\nUse a table with: scene, timecode, duration, story purpose, visual composition, layer/action, on-screen text, narration, music/SFX cue, transition, and continuity note. Include exact time ranges whose sum matches the target duration.\n\n## Guardrails\n- Do not write long on-screen paragraphs. Prefer short, readable phrases and let narration carry supporting detail.\n- Do not invent brand claims, prices, product features, names, or statistics. Flag missing assets or facts.\n- Do not use a transition or effect that conflicts with the story or makes text hard to read.\n- Do not promise frame-perfect music sync, 3D rendering, or a downloadable video unless the available toolchain can actually produce and test it.\n- Respect licenses for fonts, music, footage, logos, and visual assets.\n- Preserve the user's supplied reference, brand, and requested tone; do not replace them with a generic preset.\n\n## Output\nDeliver: (1) creative direction, (2) one-sentence core message, (3) time-coded storyboard/timeline, (4) visual and typography system, (5) layer and keyframe specification, (6) voice/music/SFX plan, (7) asset checklist, (8) export settings, and (9) final QA checklist. Mark assumptions and production limitations clearly.` ,
+      "motion-graphics-production-sheet.md",
+      `# Motion Graphics Production Sheet\n\n## Creative brief\n- Project / brand:\n- Audience:\n- Main message:\n- Desired audience response:\n- Platform and aspect ratio:\n- Target duration:\n- Tone and visual reference:\n- Call to action:\n- Available assets / missing assets:\n\n## Visual system\n- Art direction / visual metaphor:\n- Color palette and meaning:\n- Typeface roles and minimum readable size:\n- Grid and safe margins:\n- Shape, icon, illustration, and texture language:\n- Motion personality / easing family:\n\n## Time-coded storyboard\n| Scene | Timecode | Purpose | Composition and action | On-screen copy | Voice-over | Music / SFX cue | Transition / continuity |\n|---|---|---|---|---|---|---|---|\n| 01 | 00:00–00:03 | Hook | | | | | |\n| 02 | 00:03–00:07 | Context | | | | | |\n| 03 | 00:07–00:14 | Main idea / reveal | | | | | |\n| 04 | 00:14–00:20 | Payoff / CTA | | | | | |\n\nAdjust scene ranges to the brief; ranges must be continuous, non-overlapping, and add up to the final runtime.\n\n## Layer and animation specification\n| Layer name | Scene | In / hold / out | Anchor and path | Scale / position / opacity | Duration | Easing | Overlap / dependency |\n|---|---|---|---|---|---:|---|---|\n| Background | | | | | | | |\n| Main subject | | | | | | | |\n| Typography | | | | | | | |\n| Accent / foreground | | | | | | | |\n\n## Audio map\n- Voice-over phrases and exact time ranges:\n- Music changes / beat markers:\n- SFX and impact cues:\n- Ducking / loudness notes:\n- Silence and breathing room:\n\n## Export and QA\n- Resolution / aspect ratio:\n- Frame rate / codec / container:\n- Caption / safe-area review:\n- Typography readability at phone size:\n- Scene-to-scene continuity:\n- Audio/video synchronization:\n- License and attribution check:\n- Final frame and CTA check:\n- Known limitations / assets still needed:\n`
+    )
+  ];
+
   const $ = (id) => document.getElementById(id);
   const escapeHTML = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let toastTimer = null;
@@ -364,7 +455,7 @@
   function aiSettingsPanel(){return `<section class="panel" style="margin-top:16px"><details><summary style="font-weight:900;cursor:pointer">AI CONNECTION · PAKAI API KEY SENDIRI</summary><p class="field-help">Dipakai untuk review CV/Makalah dan Motion Studio. Format OpenAI-compatible. Key disimpan sementara di sesi tab browser dan dikirim langsung ke endpoint yang kamu isi; tidak masuk ke Worker/GitHub. Tutup tab untuk mengakhiri sesi key.</p><div class="form-row"><div class="field"><label for="aiEndpoint">API endpoint</label><input id="aiEndpoint" type="url" value="https://api.openai.com/v1/chat/completions" placeholder="https://.../v1/chat/completions"></div><div class="field"><label for="aiModel">Model ID</label><input id="aiModel" placeholder="Isi model dari provider"></div></div><div class="field"><label for="aiKey">API key</label><input id="aiKey" type="password" autocomplete="off" placeholder="Masukkan API key milikmu"></div><div class="button-row"><button class="plain-btn" id="saveAiSettings" type="button">SAVE AI SETTINGS</button><button class="plain-btn light" id="clearAiSettings" type="button">CLEAR KEY</button></div><p id="aiConnectionStatus" class="field-help">Belum diatur.</p></details></section>`}
   function cvDocsView(){return `${pageTitle("PRODUCTIVITY / DOCUMENT DESK","CV &","MAKALAH","Buat dokumen Word yang bisa diedit, atau upload dokumen untuk diperiksa struktur, kelengkapan, dan bahasanya.","03")}<div class="tool-layout"><section class="panel"><div class="panel-head"><div><h2>Build an editable document.</h2><p>Isi form, buat preview, lalu ekspor langsung ke DOCX.</p></div><span class="panel-tag">DOC DESK</span></div><div class="tab-row"><button class="tab-btn active" data-tab="cvForm">CV</button><button class="tab-btn" data-tab="paperForm">MAKALAH</button></div><div id="cvForm" class="tab-content"><div class="form-row"><div class="field"><label for="cvName">Nama lengkap</label><input id="cvName" placeholder="Nama kamu"></div><div class="field"><label for="cvRole">Posisi / bidang</label><input id="cvRole" placeholder="Contoh: Junior Web Developer"></div></div><div class="field"><label for="cvContact">Kontak (email / nomor)</label><input id="cvContact" placeholder="email@contoh.com · 08xx…"></div><div class="field"><label for="cvSummary">Ringkasan profil</label><textarea id="cvSummary" placeholder="Ceritakan keahlian, minat, dan tujuan profesionalmu."></textarea></div><div class="field"><label for="cvSkills">Keahlian</label><textarea id="cvSkills" placeholder="HTML, CSS, JavaScript, teamwork..."></textarea></div><div class="field"><label for="cvEducation">Pendidikan, proyek, dan pengalaman</label><textarea id="cvEducation" placeholder="Sekolah, tahun, proyek, organisasi, pengalaman..."></textarea></div><div class="button-row"><button class="plain-btn" id="makeCv" type="button">BUAT PREVIEW CV ↗</button><button class="plain-btn light" id="blankCv" type="button">TEMPLATE KOSONG DOCX</button></div></div><div id="paperForm" class="tab-content" hidden><div class="field"><label for="paperTitle">Judul makalah</label><input id="paperTitle" placeholder="Judul makalah"></div><div class="form-row"><div class="field"><label for="paperName">Nama penyusun</label><input id="paperName" placeholder="Nama kamu"></div><div class="field"><label for="paperSchool">Sekolah / instansi</label><input id="paperSchool" placeholder="Nama sekolah"></div></div><div class="field"><label for="paperTopic">Latar belakang / pendahuluan</label><textarea id="paperTopic" placeholder="Tuliskan latar belakang, rumusan masalah, dan tujuan."></textarea></div><div class="field"><label for="paperBody">Pembahasan</label><textarea id="paperBody" placeholder="Isi pembahasan utama, subbab, data, dan sumber rujukan."></textarea></div><div class="field"><label for="paperConclusion">Kesimpulan dan saran</label><textarea id="paperConclusion" placeholder="Tuliskan kesimpulan dan saran."></textarea></div><div class="button-row"><button class="plain-btn" id="makePaper" type="button">BUAT PREVIEW MAKALAH ↗</button><button class="plain-btn light" id="blankPaper" type="button">TEMPLATE KOSONG DOCX</button></div></div></section><aside class="panel"><div class="panel-head"><div><h2>Live preview.</h2><p>Preview mengikuti dokumen yang dibuat.</p></div><span class="panel-tag">PREVIEW</span></div><div class="preview-area"><div class="preview-paper" id="docPreview"><h2>Dokumen kamu dimulai di sini.</h2><p>Isi form CV atau makalah, lalu pilih Buat Preview.</p></div></div><div class="button-row" style="margin-top:12px"><button class="plain-btn" id="downloadDocx" disabled>DOWNLOAD DOCX</button><button class="plain-btn light" id="downloadDoc" disabled>DOWNLOAD HTML</button><button class="plain-btn light" id="printDoc" disabled>PRINT / PDF</button></div><p class="field-help">DOCX dapat diedit kembali di Microsoft Word, WPS Office, atau Google Docs.</p></aside></div><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Cross-check a document.</h2><p>Upload CV atau makalah untuk memeriksa bagian yang kurang, struktur, dan indikasi kesalahan.</p></div><span class="panel-tag">DOCUMENT REVIEW</span></div><div class="form-row"><div class="field"><label for="docReviewType">Jenis dokumen</label><select id="docReviewType"><option value="cv">CV / Resume</option><option value="paper">Makalah / Karya tulis</option></select></div><div class="field"><label for="docUpload">File dokumen</label><input id="docUpload" type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></div></div><div class="button-row"><button class="plain-btn" id="docCrosscheck" type="button">PERIKSA DOKUMEN ↗</button><span id="docFileMeta" class="field-help">Format: DOCX, PDF, TXT, atau MD · maksimum 15 MB.</span></div><div id="docReviewOutput" class="result-box" style="margin-top:14px">Belum ada dokumen yang diperiksa.</div><div class="note yellow">Pemeriksaan lokal memeriksa struktur dan kelengkapan. Untuk koreksi bahasa/isi dengan AI, isi koneksi API milikmu di bawah. Hasil AI tetap perlu kamu verifikasi; jangan unggah dokumen berisi data sangat sensitif.</div></section>${aiSettingsPanel()}`}
 
-  function skillsView(){return `${pageTitle("AI STUDIO / PORTABLE AGENT SKILLS","AI SKILL","TOOLS","Bukan prompt sekali pakai. Unduh paket Agent Skills berisi SKILL.md dan file referensi, lalu pasang pada AI agent yang mendukung format ini.","04")}<section class="panel"><div class="panel-head"><div><h2>Install a skill.</h2><p>Setiap unduhan adalah paket skill mandiri, bukan teks prompt untuk disalin.</p></div><span class="panel-tag">AGENT SKILLS / SKILL.MD</span></div><div class="tool-grid" id="skillGrid">${AGENT_SKILLS.map((skill,i)=>`<article class="tool-card"><span class="tool-card-top"><span class="tool-glyph">${String(i+1).padStart(2,"0")}</span><span class="tool-num">INSTALLABLE PACKAGE</span></span><h3>${skill.title}</h3><p>${skill.summary}</p><span class="tool-card-foot"><span class="tool-category">SKILL.MD · REFERENCES</span><button class="plain-btn small" type="button" data-download-skill="${i}">DOWNLOAD ZIP ↓</button></span></article>`).join("")}</div><div class="button-row" style="margin-top:20px"><button class="plain-btn" id="downloadAllSkills" type="button">DOWNLOAD ALL SKILLS ↗</button></div></section><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>How to install.</h2><p>Format paket mengikuti standar terbuka Agent Skills.</p></div><span class="panel-tag">QUICK GUIDE</span></div><div class="result-box"><strong>1. Download</strong><br>Pilih satu skill untuk mendapat ZIP mandiri. ZIP berisi satu folder skill dengan file <code>SKILL.md</code> dan referensi pendukung.<br><br><strong>2. Install pada AI agent</strong><br>Jika aplikasi AI menyediakan menu upload/import Skills, unggah ZIP tersebut. Untuk coding agent yang membaca Agent Skills dari folder lokal, ekstrak folder skill ke direktori skills yang didukung aplikasi itu, misalnya direktori project atau direktori pengguna sesuai dokumentasinya.<br><br><strong>3. Gunakan</strong><br>Muat ulang atau buka kembali agent bila diperlukan, lalu berikan tugas yang sesuai dengan deskripsi skill. Agent akan membaca instruksi skill saat relevan.</div><div class="note yellow">Kompatibilitas bergantung pada aplikasi AI. Format SKILL.md bersifat portabel, tetapi tidak semua chatbot mendukung instalasi Agent Skills langsung. ZIP satu-skill paling cocok untuk aplikasi yang menerima upload skill; paket “Download All” ditujukan untuk diekstrak dan dipasang ke direktori skills.</div></section>`}
+  function skillsView(){return `${pageTitle("AI STUDIO / PORTABLE AGENT SKILLS","AI SKILL","TOOLS","Bukan prompt sekali pakai. Unduh paket Agent Skills berisi SKILL.md dan file referensi, lalu pasang pada AI agent yang mendukung format ini.","04")}<section class="panel"><div class="panel-head"><div><h2>Install a skill.</h2><p>Setiap unduhan adalah paket skill mandiri, bukan teks prompt untuk disalin.</p></div><span class="panel-tag">AGENT SKILLS / SKILL.MD</span></div><div class="tool-grid" id="skillGrid">${AGENT_SKILLS.length?AGENT_SKILLS.map((skill,i)=>`<article class="tool-card"><span class="tool-card-top"><span class="tool-glyph">${String(i+1).padStart(2,"0")}</span><span class="tool-num">INSTALLABLE PACKAGE</span></span><h3>${skill.title}</h3><p>${skill.summary}</p><span class="tool-card-foot"><span class="tool-category">SKILL.MD · REFERENCES</span><button class="plain-btn small" type="button" data-download-skill="${i}">DOWNLOAD ZIP ↓</button></span></article>`).join(""):`<div class="result-box">Katalog skill belum tersedia. Muat ulang halaman atau periksa pembaruan RFHT.</div>`}</div><div class="button-row" style="margin-top:20px"><button class="plain-btn" id="downloadAllSkills" type="button">DOWNLOAD ALL SKILLS ↗</button></div></section><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>How to install.</h2><p>Format paket mengikuti standar terbuka Agent Skills.</p></div><span class="panel-tag">QUICK GUIDE</span></div><div class="result-box"><strong>1. Download</strong><br>Pilih satu skill untuk mendapat ZIP mandiri. ZIP berisi satu folder skill dengan file <code>SKILL.md</code> dan referensi pendukung.<br><br><strong>2. Install pada AI agent</strong><br>Jika aplikasi AI menyediakan menu upload/import Skills, unggah ZIP tersebut. Untuk coding agent yang membaca Agent Skills dari folder lokal, ekstrak folder skill ke direktori skills yang didukung aplikasi itu, misalnya direktori project atau direktori pengguna sesuai dokumentasinya.<br><br><strong>3. Gunakan</strong><br>Muat ulang atau buka kembali agent bila diperlukan, lalu berikan tugas yang sesuai dengan deskripsi skill. Agent akan membaca instruksi skill saat relevan.</div><div class="note yellow">Kompatibilitas bergantung pada aplikasi AI. Format SKILL.md bersifat portabel, tetapi tidak semua chatbot mendukung instalasi Agent Skills langsung. ZIP satu-skill paling cocok untuk aplikasi yang menerima upload skill; paket “Download All” ditujukan untuk diekstrak dan dipasang ke direktori skills.</div></section>`}
 
   function setupSkills(){
     const grid=$("skillGrid");if(!grid)return;
@@ -387,7 +478,7 @@
       put32(ev,0,0x06054b50);put16(ev,4,0);put16(ev,6,0);put16(ev,8,entries.length);put16(ev,10,entries.length);put32(ev,12,centralSize);put32(ev,16,offset);put16(ev,20,0);
       const all=[...localParts,...centralParts,end],total=all.reduce((n,p)=>n+p.length,0),out=new Uint8Array(total);let cursor=0;for(const part of all){out.set(part,cursor);cursor+=part.length;}return out;
     };
-    const triggerDownload=(entries,filename)=>{try{const blob=new Blob([zipStore(entries)],{type:"application/zip"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Paket skill berhasil disiapkan untuk diunduh.");}catch(err){console.error("Skill ZIP generation failed",err);toast("ZIP belum berhasil dibuat. Coba browser lain atau perbarui browser.");}};
+    const triggerDownload=(entries,filename)=>{try{if(!Array.isArray(entries)||!entries.length)throw new Error("Paket skill kosong.");if(!window.URL?.createObjectURL||!window.Blob||!window.TextEncoder)throw new Error("Browser ini belum mendukung pembuatan ZIP langsung.");const blob=new Blob([zipStore(entries)],{type:"application/zip"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast(`File ${filename} disiapkan. Periksa folder Download browser kamu.`);}catch(err){console.error("Skill ZIP generation failed",err);toast(err.message||"ZIP belum berhasil dibuat. Coba browser lain atau perbarui browser.");}};
     const skillEntries=skill=>Object.entries(skill.files).map(([path,content])=>({name:`${skill.name}/${path}`,content}));
     grid.addEventListener("click",e=>{const button=e.target.closest("[data-download-skill]");if(!button)return;const skill=AGENT_SKILLS[Number(button.dataset.downloadSkill)];if(!skill)return;triggerDownload(skillEntries(skill),`rfht-${skill.name}.zip`);});
     $("downloadAllSkills")?.addEventListener("click",()=>{const entries=[];AGENT_SKILLS.forEach(skill=>entries.push(...skillEntries(skill)));entries.push({name:"README-INSTALL.md",content:"# RFHT Agent Skills Collection\n\nThis archive contains individual Agent Skills. Each folder contains a SKILL.md manifest and supporting references.\n\n## Install\n1. Extract this archive.\n2. Copy the desired skill folder into a skills directory recognized by your AI agent, or upload the individual skill ZIP from RFHT when the app supports ZIP skill import.\n3. Restart/reload the agent if needed.\n\nCompatibility depends on the AI application. Agent Skills support is not universal across ordinary chat interfaces.\n"});triggerDownload(entries,"rfht-agent-skills-collection.zip");});
@@ -426,7 +517,8 @@
         </div>
         <div id="videoBgControls" hidden>
           <div class="form-row" style="margin-top:14px"><div class="field"><label for="bgColor">Warna latar pengganti video</label><input id="bgColor" type="color" value="#17151b"></div><div class="field"><label for="bgModel">Mode segmentasi manusia video</label><select id="bgModel"><option value="1">Detail lebih tinggi</option><option value="0">Lebih ringan</option></select></div></div>
-          <div class="note yellow" style="margin-top:10px">Mode video bawaan RFHT masih memisahkan manusia. Untuk tracking dan masking objek bebas di seluruh video, gunakan tracker SAM 2 gratis di desktop Chrome/Edge. Ini membuka alat pihak ketiga; video diproses lokal di browser mereka.</div>
+          <div class="field" style="margin-top:12px"><label for="bgEdgeRefine">Kerapian tepi / kurangi sisa latar</label><input id="bgEdgeRefine" type="range" min="0" max="100" value="55"><span id="bgEdgeRefineLabel" class="field-help">55% · seimbang antara detail rambut dan tepi bersih</span><p class="field-help">Naikkan bila masih ada pinggiran latar; turunkan bila rambut atau bagian tipis ikut terpotong.</p></div>
+          <div class="note yellow" style="margin-top:10px">Mode video bawaan RFHT mengikuti manusia dengan segmentasi per-frame, stabilisasi mask, dan perapihan tepi. Mode ini belum menjadi tracker universal untuk semua benda. Untuk objek bebas seperti kendaraan atau produk, gunakan SAM 2 di desktop; tautan membuka alat pihak ketiga dan tidak mengunggah video ke RFHT.</div>
           <a class="plain-btn" id="openSamVideoTracker" href="https://www.fuzzpuppy.com/video-masking" target="_blank" rel="noopener noreferrer" style="display:inline-flex;margin-top:10px">OPEN FREE SAM 2 VIDEO TRACKER ↗</a>
         </div>
       `:`
@@ -587,46 +679,78 @@
     async function loadLamaRuntime(){
       if(lamaRuntimePromise)return lamaRuntimePromise;
       lamaRuntimePromise=(async()=>{
-        status('Menyiapkan ONNX Runtime untuk AI LaMa…');
-        await loadScriptOnce('/api/media-assets/piper-ort/ort.min.js','ort');
+        status('Menyiapkan ONNX Runtime · mode memori terpisah…');
+        const ortScripts=[
+          '/api/media-assets/piper-ort/ort.min.js',
+          'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js',
+          'https://unpkg.com/onnxruntime-web@1.31.1/dist/ort.min.js'
+        ];
+        let ortScriptError=null;
+        for(const src of ortScripts){
+          try{await loadScriptOnce(src,'ort');if(window.ort?.InferenceSession)break;throw new Error('ONNX Runtime tidak ditemukan setelah script dimuat.');}
+          catch(error){ortScriptError=error;console.warn('LaMa ONNX Runtime script fallback:',src,error)}
+        }
         const ort=window.ort;
-        if(!ort?.InferenceSession||!ort?.Tensor)throw new Error('ONNX Runtime tidak tersedia setelah dimuat melalui Worker.');
-        if(ort.env?.wasm){ort.env.wasm.wasmPaths='/api/media-assets/piper-ort/';ort.env.wasm.numThreads=1;}
+        if(!ort?.InferenceSession||!ort?.Tensor)throw new Error('ONNX Runtime gagal dimuat dari Worker maupun CDN. '+(ortScriptError?.message||''));
+        const wasmBases=[
+          '/api/media-assets/piper-ort/',
+          'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',
+          'https://unpkg.com/onnxruntime-web@1.31.1/dist/'
+        ];
         const modelUrls=[
           '/api/media-assets/lama/model',
           'https://huggingface.co/othytenk/lama-int4-int8/resolve/main/lama_int4_int8_r4.onnx',
           'https://hf-mirror.com/othytenk/lama-int4-int8/resolve/main/lama_int4_int8_r4.onnx'
-        ];
-        let response=null;
-        const modelFailures=[];
-        for(const url of modelUrls){
-          try{
-            status('Mengunduh AI LaMa · model sekitar 37 MB…');
-            const candidate=await fetch(url,{cache:'force-cache',credentials:url.startsWith('/')?'same-origin':'omit'});
-            if(!candidate.ok){
-              let detail='HTTP '+candidate.status;
-              try{const payload=await candidate.clone().json();detail+=' · '+[payload.error,payload.detail].filter(Boolean).join(' · ')}catch{}
-              throw new Error(detail);
+        ].map(url=>new URL(url,location.href).href);
+        const options={
+          executionProviders:['wasm'],
+          graphOptimizationLevel:'basic',
+          executionMode:'sequential',
+          enableMemPattern:false,
+          enableCpuMemArena:false,
+          extra:{session:{disable_quant_qdq:'1',disable_prepacking:'1'}}
+        };
+        let session=null,lastError=null,usedUrl='',oomFailure=false;
+        for(const wasmBase of wasmBases){
+          if(ort.env?.wasm){ort.env.wasm.wasmPaths=wasmBase;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=true;}
+          for(const modelUrl of modelUrls){
+            try{
+              status('Memuat model AI LaMa langsung ke worker · tanpa buffer model di halaman…');
+              // Passing a URL lets ORT fetch the model in its own execution context.
+              // This avoids simultaneously holding response chunks, a joined ArrayBuffer,
+              // and a second WASM copy on low-memory Android devices.
+              session=await ort.InferenceSession.create(modelUrl,options);
+              usedUrl=modelUrl;
+              break;
+            }catch(error){
+              lastError=error;
+              console.warn('LaMa proxy-worker source failed:',wasmBase,modelUrl,error);
+              // A strict CSP can block ORT's blob worker. Retry once on the main
+              // thread only for that specific worker-creation class of failure.
+              const detail=String(error?.message||error);
+              if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(detail)){oomFailure=true;break;}
+              if(ort.env?.wasm&&/worker|blob|content security|csp|securityerror/i.test(detail)){
+                try{
+                  ort.env.wasm.proxy=false;
+                  status('Worker dibatasi browser · mencoba engine lokal langsung…');
+                  session=await ort.InferenceSession.create(modelUrl,options);
+                  usedUrl=modelUrl;
+                  break;
+                }catch(fallbackError){lastError=fallbackError;console.warn('LaMa direct fallback failed:',fallbackError);if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(String(fallbackError?.message||fallbackError)))oomFailure=true;}
+                finally{if(ort.env?.wasm)ort.env.wasm.proxy=true;}
+              }
             }
-            const type=candidate.headers.get('content-type')||'';
-            if(type.includes('text/html'))throw new Error('Server mengembalikan HTML, bukan file model. Pastikan index.html dan worker.js versi yang sama sudah di-deploy.');
-            response=candidate;break;
-          }catch(e){modelFailures.push(new URL(url,location.href).hostname+': '+(e?.message||'fetch failed'));console.warn('LaMa model source failed:',url,e)}
+          }
+          if(session||oomFailure)break;
         }
-        if(!response)throw new Error('Gagal mengambil model LaMa setelah mencoba proxy Worker dan mirror. Periksa deployment Worker serta jaringan/DNS. Detail: '+(modelFailures.join(' | ')||'Failed to fetch'));
-        let buffer;
-        if(response.body?.getReader){
-          const reader=response.body.getReader(),chunks=[];let loaded=0,total=Number(response.headers.get('content-length'))||0;
-          while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.byteLength;status(total?'Mengunduh AI LaMa · '+Math.round(loaded/total*100)+'%':'Mengunduh AI LaMa · '+(loaded/1048576).toFixed(1)+' MB')}
-          const joined=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength}buffer=joined.buffer;
-        }else buffer=await response.arrayBuffer();
-        if(!buffer||buffer.byteLength<1000000)throw new Error('File model LaMa kosong atau tidak lengkap.');
-        status('Menyiapkan model AI LaMa…');
-        const options={extra:{session:{disable_quant_qdq:'1'}}};
-        let session;
-        if(navigator.gpu){try{session=await ort.InferenceSession.create(buffer,{...options,executionProviders:['webgpu']})}catch(e){console.warn('LaMa WebGPU tidak tersedia; mencoba WASM:',e)}}
-        if(!session)session=await ort.InferenceSession.create(buffer,{...options,executionProviders:['wasm']});
-        return{ort,session};
+        if(!session){
+          const detail=lastError?.message||'Unknown ONNX Runtime error';
+          if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(detail)){
+            throw new Error('Memori browser/perangkat tidak cukup untuk menjalankan AI LaMa. RFHT akan menawarkan Smart Fill sebagai cadangan. Tutup tab lain lalu coba lagi bila ingin mengulang AI. Detail: '+detail);
+          }
+          throw new Error('AI LaMa tidak berhasil membuat sesi ONNX dari proxy Worker maupun sumber cadangan. Detail: '+detail);
+        }
+        return{ort,session,source:usedUrl};
       })();
       try{return await lamaRuntimePromise}catch(e){lamaRuntimePromise=null;throw e}
     }
@@ -723,8 +847,22 @@
       const imageData=inputCtx.getImageData(0,0,side,side).data,maskData=dctx.getImageData(0,0,side,side).data,imageTensorData=new Float32Array(3*side*side),maskTensorData=new Float32Array(side*side);
       for(let i=0,j=0;i<maskData.length;i+=4,j++){const k=j*4;imageTensorData[j]=imageData[k]/255;imageTensorData[side*side+j]=imageData[k+1]/255;imageTensorData[2*side*side+j]=imageData[k+2]/255;maskTensorData[j]=maskData[i+3]>12?1:0}
       status('Memuat AI LaMa · inpainting lokal 512×512…');
-      const {ort,session}=await loadLamaRuntime();
-      const outputs=await session.run({image:new ort.Tensor('float32',imageTensorData,[1,3,side,side]),mask:new ort.Tensor('float32',maskTensorData,[1,1,side,side])});
+      let runtime,outputs;
+      try{
+        runtime=await loadLamaRuntime();
+        outputs=await runtime.session.run({image:new runtime.ort.Tensor('float32',imageTensorData,[1,3,side,side]),mask:new runtime.ort.Tensor('float32',maskTensorData,[1,1,side,side])});
+      }catch(error){
+        const detail=String(error?.message||error);
+        if(/memori browser|failed to allocate|out of memory|memory access out of bounds|allocation/i.test(detail)){
+          try{await runtime?.session?.release?.()}catch{}
+          lamaRuntimePromise=null;
+          status('AI LaMa melewati batas memori perangkat. Menjalankan Smart Fill lokal sebagai cadangan…');
+          toast('Memori AI tidak cukup · beralih ke Smart Fill.');
+          return await removeObject();
+        }
+        throw error;
+      }
+      const {ort,session}=runtime;
       const out=outputs.output||outputs[session.outputNames?.[0]];if(!out?.data||out.data.length<3*side*side)throw new Error('Output AI LaMa tidak lengkap. Coba ulangi dengan area pilihan yang lebih kecil.');
       const pixels=new Uint8ClampedArray(side*side*4);for(let i=0;i<side*side;i++){pixels[i*4]=Math.max(0,Math.min(255,Math.round(out.data[i])));pixels[i*4+1]=Math.max(0,Math.min(255,Math.round(out.data[side*side+i])));pixels[i*4+2]=Math.max(0,Math.min(255,Math.round(out.data[2*side*side+i])));pixels[i*4+3]=255}
       const outputPatch=document.createElement('canvas');outputPatch.width=outputPatch.height=side;outputPatch.getContext('2d').putImageData(new ImageData(pixels,side,side),0,0);
@@ -790,6 +928,7 @@
     };
     $('mediaReset').onclick=()=>{selected=null;$('mediaFile').value='';clearOutput();if(previewUrl)releaseUrl(previewUrl);previewUrl=null;$('mediaMeta').textContent='Belum ada file dipilih.';$('mediaProcess').disabled=true;$('mediaProcess').hidden=isObjectStudio;if(isObjectStudio){$('objectEditor').hidden=true;$('videoBgControls').hidden=true;sourceCanvas=maskCanvas=maskCtx=displayCanvas=displayCtx=overlayCanvas=overlayCtx=null;brushHistory=[];boxRect=null;pickPoint=null;lassoPoints=[]}$('mediaStatus').textContent='File belum diproses.'};
     $('hdSharp')?.addEventListener('input',()=> $('hdSharpLabel').textContent=$('hdSharp').value+'%');
+    $('bgEdgeRefine')?.addEventListener('input',()=>{const value=Number($('bgEdgeRefine').value);$('bgEdgeRefineLabel').textContent=value+'% · '+(value>=72?'prioritas tepi bersih':value<=28?'prioritas detail rambut':'seimbang antara detail rambut dan tepi bersih')});
     if(isObjectStudio){
       $('objectBrushSize').addEventListener('input',()=>{$('objectBrushLabel').textContent=$('objectBrushSize').value+' px';if(pickPoint)renderObjectCanvas()});
       $('objectTool').addEventListener('change',()=>{$('objectCanvasTip').textContent=({pick:'Ketuk tepat pada objek yang ingin dipilih',box:'Geser untuk menggambar kotak di sekeliling objek',brush:'Gambar untuk menambah area merah',erase:'Gambar untuk menghapus area merah',lasso:'Lingkari objek dengan satu gerakan'})[$('objectTool').value]||'Pilih objek'});
@@ -937,7 +1076,7 @@
   // bypassing the old wrapper voice-map that did not include id_ID-news_tts-medium.
   let rfhtPiperEnginePromise=null,rfhtPiperEngine=null;
   const RFHT_PIPER_MODEL_BASE="/api/media-assets/piper/";
-  const RFHT_PIPER_CACHE="rfht-piper-indonesia-q8-v16";
+  const RFHT_PIPER_CACHE="rfht-piper-indonesia-q8-v19";
   async function loadRfhtPiperEngine(onProgress=()=>{}){
     if(rfhtPiperEngine)return rfhtPiperEngine;
     if(rfhtPiperEnginePromise)return rfhtPiperEnginePromise;
@@ -1034,15 +1173,63 @@
       onProgress("Mengunduh konfigurasi suara Indonesia…");
       const configBuffer=await fetchAsset("id_ID-news_tts-medium-q8.onnx.json","konfigurasi suara");
       const config=JSON.parse(new TextDecoder().decode(configBuffer));
-      onProgress("Mengunduh model neural Indonesia Q8 · sekitar 16 MB…");
-      const modelBuffer=await fetchAsset("id_ID-news_tts-medium-q8.onnx","model suara Indonesia Q8");
-      onProgress("Menyiapkan ONNX Runtime dan model suara…");
-      let session=null,ortError=null;
+      onProgress("Menyiapkan model neural Indonesia di worker · tanpa menyalin model ke memori halaman…");
+      const modelUrls=[
+        RFHT_PIPER_MODEL_BASE+"model",
+        "https://huggingface.co/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/id_ID-news_tts-medium-q8.onnx",
+        "https://hf-mirror.com/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/id_ID-news_tts-medium-q8.onnx"
+      ].map(url=>new URL(url,location.href).href);
+      let session=null,ortError=null,sessionSource="",oomFailure=false;
+      const sessionOptions={executionProviders:["wasm"],graphOptimizationLevel:"basic",executionMode:"sequential",enableMemPattern:false,enableCpuMemArena:false,extra:{session:{disable_prepacking:"1"}}};
       for(const base of ortBases){
-        try{window.ort.env.wasm.wasmPaths=base;session=await window.ort.InferenceSession.create(modelBuffer,{executionProviders:["wasm"]});break}
-        catch(e){ortError=e;console.warn("ONNX Runtime WASM asset fallback:",base,e)}
+        try{
+          window.ort.env.wasm.wasmPaths=base;
+          window.ort.env.wasm.numThreads=1;
+          window.ort.env.wasm.proxy=true;
+          for(const modelUrl of modelUrls){
+            try{
+              session=await window.ort.InferenceSession.create(modelUrl,sessionOptions);
+              sessionSource=modelUrl;
+              break;
+            }catch(error){
+              ortError=error;
+              console.warn("Piper ONNX worker source fallback:",modelUrl,error);
+              const detail=String(error?.message||error);
+              if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(detail)){
+                oomFailure=true;
+                break;
+              }
+              if(/worker|blob|content security|csp|securityerror/i.test(detail)){
+                try{
+                  window.ort.env.wasm.proxy=false;
+                  session=await window.ort.InferenceSession.create(modelUrl,sessionOptions);
+                  sessionSource=modelUrl;
+                  break;
+                }catch(fallbackError){
+                  ortError=fallbackError;
+                  console.warn("Piper direct fallback failed:",fallbackError);
+                  if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(String(fallbackError?.message||fallbackError)))oomFailure=true;
+                }finally{window.ort.env.wasm.proxy=true;}
+              }
+            }
+          }
+          if(session||oomFailure)break;
+        }catch(e){
+          ortError=e;
+          console.warn("ONNX Runtime WASM path fallback:",base,e);
+          if(/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(String(e?.message||e)))oomFailure=true;
+          if(oomFailure)break;
+        }
       }
-      if(!session)throw new Error("ONNX Runtime WASM gagal dimuat dari CDN utama maupun cadangan. "+(ortError?.message||""));
+      window.ort.env.wasm.proxy=true;
+      if(!session){
+        const detail=ortError?.message||"Unknown runtime error";
+        if(oomFailure||/failed to allocate|out of memory|memory access out of bounds|allocation/i.test(detail)){
+          throw new Error("Memori browser/perangkat tidak cukup untuk memuat model TTS Indonesia. Tutup tab lain lalu muat ulang RFHT. Runtime memakai satu thread dan tidak menyalin model ke buffer utama, tetapi perangkat tetap memiliki batas memori. Detail: "+detail);
+        }
+        throw new Error("ONNX Runtime tidak dapat membuat sesi TTS Indonesia melalui worker maupun fallback langsung. Periksa koneksi aset Worker. Detail: "+detail);
+      }
+      onProgress("Model TTS siap melalui WASM satu thread · "+new URL(sessionSource).hostname);
       const sampleRate=Number(config?.audio?.sample_rate)||22050;
       const language=config?.espeak?.voice||"id";
       const speakerMap=config?.speaker_id_map||{};
@@ -1091,7 +1278,7 @@
     })();
     try{return await rfhtPiperEnginePromise}catch(error){rfhtPiperEnginePromise=null;rfhtPiperEngine=null;throw error}
   }
-  function splitTtsIntoChunks(input,maxLength=180){
+  function splitTtsIntoChunks(input,maxLength=140){
     const text=String(input||"").replace(/\s+/g," ").trim();
     if(!text)return[];
     const sentences=text.match(/[^.!?…]+[.!?…]*/g)||[text],chunks=[];let current="";
@@ -1113,17 +1300,21 @@
     if(current)chunks.push(current);
     return chunks;
   }
-  function pcmToWav(samples,sampleRate){
-    const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
+  function pcmPiecesToWav(pieces,sampleRate){
+    const sampleCount=pieces.reduce((sum,piece)=>sum+(piece?.length||0),0);
+    if(!sampleCount)throw new Error("Tidak ada sampel PCM untuk dibuat menjadi WAV.");
+    const buffer=new ArrayBuffer(44+sampleCount*2),view=new DataView(buffer);
     const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
-    write(0,"RIFF");view.setUint32(4,36+samples.length*2,true);write(8,"WAVE");write(12,"fmt ");
+    write(0,"RIFF");view.setUint32(4,36+sampleCount*2,true);write(8,"WAVE");write(12,"fmt ");
     view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);
-    view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,samples.length*2,true);
-    for(let i=0;i<samples.length;i++)view.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);
+    view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,sampleCount*2,true);
+    const pcm=new Int16Array(buffer,44,sampleCount);let offset=0;
+    for(const piece of pieces){for(let i=0;i<piece.length;i++)pcm[offset++]=Math.round(Math.max(-1,Math.min(1,piece[i]))*32767)}
     return new Blob([buffer],{type:"audio/wav"});
   }
+  function pcmToWav(samples,sampleRate){return pcmPiecesToWav([samples],sampleRate)}
   async function synthesizePiperWav(input,profileId,onProgress=()=>{},isCancelled=()=>false){
-    const chunks=splitTtsIntoChunks(input,180);
+    const chunks=splitTtsIntoChunks(input,140);
     if(!chunks.length)throw new Error("Masukkan teks sebelum membuat suara.");
     const profiles={
       news:{lengthScale:.96,noiseScale:.62,noiseW:.78,pause:.28},
@@ -1146,12 +1337,13 @@
       });
       if(!pcm?.length)throw new Error("Bagian audio "+(i+1)+" kosong.");
       pieces.push(pcm);total+=pcm.length;
+      if(i<chunks.length-1)await new Promise(resolve=>setTimeout(resolve,0));
       if(i<chunks.length-1){const pause=new Float32Array(Math.round(engine.sampleRate*profile.pause));pieces.push(pause);total+=pause.length}
     }
     if(isCancelled())throw new Error("Proses sintesis dihentikan.");
-    const combined=new Float32Array(total);let offset=0;
-    for(const part of pieces){combined.set(part,offset);offset+=part.length}
-    const blob=pcmToWav(combined,engine.sampleRate);
+    // Convert chunks directly into the final Int16 WAV buffer; avoid a second
+    // full-length Float32 copy that would raise peak memory on entry-level phones.
+    const blob=pcmPiecesToWav(pieces,engine.sampleRate);
     if(!blob.size)throw new Error("WAV hasil sintesis kosong.");
     return blob;
   }
@@ -1388,16 +1580,20 @@
     });
   }
   async function recordVideoCanvas(file,drawFrame,durationMax=180,options={}){
-    const maxSide=Math.max(360,Number(options.maxSide)||Number($('hdVideoQuality')?.value)||1080);
+    const maxSide=Math.max(360,Number(options.maxSide)||Number($('hdVideoQuality')?.value)||1280);
     const fps=Math.max(8,Math.min(30,Number(options.fps)||24));
     const {video,canvas,url}=await videoToCanvas(file,maxSide,options.upscale!==false);
-    const canvasCtx=canvas.getContext('2d',{alpha:options.alpha!==false,desynchronized:true});
-    if(!canvasCtx)throw new Error('Canvas video tidak dapat dibuat pada perangkat ini.');
-    let stream=null,sourceStream=null,audioCtx=null,rec=null,stopped=false,playbackEnded=false,frameError=null,frameCount=0;
-    let frameBusy=false,frameCallback=null,frameTimer=null,safetyTimer=null;
+    const ctx=canvas.getContext('2d',{alpha:options.alpha!==false,desynchronized:true});
+    if(!ctx)throw new Error('Canvas video tidak dapat dibuat pada perangkat ini.');
+    let stream=null,sourceStream=null,audioCtx=null,audioSource=null,rec=null;
+    let manualCapture=options.manualCapture===true,canvasTrack=null;
+    let stopped=false,playbackEnded=false,frameBusy=false,frameError=null,frameCount=0;
+    let frameCallback=null,frameTimer=null,safetyTimer=null,lastMediaTime=-1;
     let resolveResult,rejectResult;
     const result=new Promise((resolve,reject)=>{resolveResult=resolve;rejectResult=reject});
-    const cleanupFrameLoop=()=>{
+    // Avoid an unhandled rejection if playback setup fails before awaiting the recorder.
+    result.catch(()=>{});
+    const clearFrameSchedule=()=>{
       if(frameCallback!=null&&typeof video.cancelVideoFrameCallback==='function'){
         try{video.cancelVideoFrameCallback(frameCallback)}catch{}
         frameCallback=null;
@@ -1406,92 +1602,141 @@
     };
     const stop=()=>{
       if(stopped)return;
-      stopped=true;cleanupFrameLoop();
-      if(rec&&rec.state!=="inactive"){try{rec.stop()}catch(e){rejectResult(e)}}
+      stopped=true;clearFrameSchedule();
+      if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(error){rejectResult(error)}}
     };
-    const renderOneFrame=async()=>{
+    const drawSourceFrame=async(mediaTime)=>{
       if(stopped||frameBusy||video.readyState<2)return;
+      const capFps=Number(options.captureFps)||0;
+      if(capFps>0&&Number.isFinite(mediaTime)&&mediaTime>=0&&lastMediaTime>=0){
+        if(mediaTime-lastMediaTime<(1/capFps)*.92)return;
+      }
       frameBusy=true;
+      // Heavy AI segmentation pauses the media element. Its captured audio track
+      // pauses with the same source, preventing audio from running ahead of video.
+      const pauseDuringWork=!!options.pauseDuringFrame&&!video.paused&&!video.ended;
+      if(pauseDuringWork)video.pause();
       try{
-        await drawFrame(canvasCtx,video,canvas.width,canvas.height);
-        frameCount++;
+        await drawFrame(ctx,video,canvas.width,canvas.height);
         const track=stream?.getVideoTracks?.()[0];
-        if(track&&typeof track.requestFrame==='function')track.requestFrame();
-      }catch(e){frameError=e;stop()}
-      finally{frameBusy=false;if(playbackEnded&&!stopped)stop();}
+        if(manualCapture&&track&&typeof track.requestFrame==='function')track.requestFrame();
+        frameCount++;
+        if(Number.isFinite(mediaTime)&&mediaTime>=0)lastMediaTime=mediaTime;
+      }catch(error){frameError=error;stop();}
+      finally{
+        frameBusy=false;
+        if(pauseDuringWork&&!playbackEnded&&!stopped){
+          try{await video.play();}
+          catch(error){frameError=frameError||new Error('Video sumber tidak dapat dilanjutkan: '+(error?.message||'playback blocked'));stop();}
+        }
+        if(playbackEnded&&!stopped)stop();
+      }
     };
-    const scheduleFrame=()=>{
-      if(stopped||playbackEnded)return;
+    const scheduleNextFrame=()=>{
+      if(stopped||playbackEnded||frameBusy)return;
       if(typeof video.requestVideoFrameCallback==='function'){
-        frameCallback=video.requestVideoFrameCallback(async()=>{
+        frameCallback=video.requestVideoFrameCallback(async(_now,metadata)=>{
           frameCallback=null;
-          await renderOneFrame();
-          scheduleFrame();
+          await drawSourceFrame(Number(metadata?.mediaTime));
+          if(!stopped&&!playbackEnded)scheduleNextFrame();
         });
       }else{
         frameTimer=setTimeout(async()=>{
-          frameTimer=null;await renderOneFrame();scheduleFrame();
+          frameTimer=null;
+          if(!video.paused&&!video.ended)await drawSourceFrame(video.currentTime);
+          if(!stopped&&!playbackEnded)scheduleNextFrame();
         },Math.max(20,Math.round(1000/fps)));
       }
     };
     try{
-      if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Browser ini belum mendukung ekspor video canvas. Gunakan Chrome terbaru.");
-      if(video.duration>durationMax)throw new Error("Video maksimal "+Math.round(durationMax/60)+" menit untuk menjaga kestabilan pemrosesan di HP.");
+      if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('Browser ini belum mendukung ekspor video canvas. Gunakan Chrome terbaru.');
+      if(video.duration>durationMax)throw new Error('Video maksimal '+Math.round(durationMax/60)+' menit untuk menjaga kestabilan pemrosesan di HP.');
       if(video.readyState<2){
         await new Promise((resolve,reject)=>{
-          const timer=setTimeout(()=>reject(new Error("Frame video belum siap setelah 15 detik. Coba MP4 H.264 yang lebih kecil.")),15000);
-          video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve()},{once:true});
-          video.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Gagal membaca frame video."))},{once:true});
+          const timer=setTimeout(()=>reject(new Error('Frame video belum siap setelah 15 detik. Coba MP4 H.264 yang lebih kecil.')),15000);
+          video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve();},{once:true});
+          video.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Gagal membaca frame video.'))},{once:true});
         });
       }
-      // Draw the actual first frame before starting the recorder; this prevents a blank/static poster-only export.
-      await renderOneFrame();
-      if(frameError)throw frameError;
-      stream=canvas.captureStream(fps);
-      const mime=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-      const recorderOptions={videoBitsPerSecond:Number(options.videoBitsPerSecond)|| (canvas.width>=1280?6500000:3800000),audioBitsPerSecond:128000};
-      if(mime)recorderOptions.mimeType=mime;
-      rec=new MediaRecorder(stream,recorderOptions);
-      const chunks=[];
-      rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-      rec.onerror=()=>rejectResult(new Error("Perekam video gagal. Coba resolusi atau durasi yang lebih kecil."));
-      rec.onstop=()=>resolveResult(new Blob(chunks,{type:rec.mimeType||"video/webm"}));
-      video.addEventListener("ended",()=>{playbackEnded=true;if(!frameBusy)stop()},{once:true});
-      await video.play();
-      // Capture audio after playback starts; some mobile browsers expose audio tracks only then.
+      // Prepare a real first frame before recording starts.
+      await drawFrame(ctx,video,canvas.width,canvas.height);
+      frameCount=1;
+      // HD uses regular timed capture for a stable recorder clock. Manual capture is
+      // reserved for AI segmentation, where each frame must be fully processed first.
+      canvasTrack=null;
+      if(manualCapture){
+        try{
+          stream=canvas.captureStream(0);
+          canvasTrack=stream.getVideoTracks()[0];
+          manualCapture=!!(canvasTrack&&typeof canvasTrack.requestFrame==='function');
+        }catch(error){manualCapture=false;console.warn('Manual canvas capture unavailable; using timed capture:',error)}
+      }
+      if(!manualCapture){
+        stream?.getTracks?.().forEach(track=>track.stop());
+        stream=canvas.captureStream(fps);
+        canvasTrack=stream.getVideoTracks()[0]||null;
+      }
+
+      // Bind the original audio track to the output stream before playback begins.
+      // This prevents the source audio from starting before MediaRecorder's timeline.
       try{
         const capture=video.captureStream||video.mozCaptureStream;
         if(capture){
           sourceStream=capture.call(video);
-          const audioTracks=sourceStream.getAudioTracks();
-          audioTracks.forEach(track=>stream.addTrack(track));
+          sourceStream.getAudioTracks().forEach(track=>stream.addTrack(track));
         }
         if(!stream.getAudioTracks().length&&window.AudioContext){
-          audioCtx=new AudioContext();
-          const source=audioCtx.createMediaElementSource(video),destination=audioCtx.createMediaStreamDestination();
-          source.connect(destination);source.connect(audioCtx.destination);
+          const AudioCtx=window.AudioContext||window.webkitAudioContext;
+          audioCtx=new AudioCtx();
+          audioSource=audioCtx.createMediaElementSource(video);
+          const destination=audioCtx.createMediaStreamDestination();
+          audioSource.connect(destination);
+          audioSource.connect(audioCtx.destination);
           destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
-          await audioCtx.resume();
+          if(audioCtx.state==='suspended')await audioCtx.resume();
         }
-      }catch(e){console.warn("Audio passthrough tidak tersedia; video akan diekspor tanpa audio:",e)}
-      rec.start(500);
-      scheduleFrame();
+      }catch(error){console.warn('Audio track preparation failed:',error);}
+
+      const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+      const recorderOptions={
+        videoBitsPerSecond:Number(options.videoBitsPerSecond)||(canvas.width>=1280?5200000:3000000),
+        audioBitsPerSecond:128000
+      };
+      if(mime)recorderOptions.mimeType=mime;
+      rec=new MediaRecorder(stream,recorderOptions);
+      const chunks=[];
+      rec.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+      rec.onerror=()=>rejectResult(new Error('Perekam video gagal. Coba resolusi atau durasi yang lebih kecil.'));
+      rec.onstop=()=>resolveResult(new Blob(chunks,{type:rec.mimeType||'video/webm'}));
+      video.addEventListener('ended',()=>{playbackEnded=true;if(!frameBusy)stop();},{once:true});
+
+      // Start recorder first. Only then begin the source media clock/audio.
+      rec.start(250);
+      if(manualCapture&&canvasTrack?.requestFrame)canvasTrack.requestFrame();
+      await video.play();
+      scheduleNextFrame();
+
+      const multiplier=Math.max(1.25,Number(options.wallTimeMultiplier)||2);
+      const maxWallMs=Math.min(600000,Math.max(45000,video.duration*1000*multiplier+25000));
       safetyTimer=setTimeout(()=>{
-        if(!playbackEnded&&!stopped)frameError=new Error("Pemrosesan melewati batas waktu. Kurangi durasi video lalu coba lagi.");
+        if(!playbackEnded&&!stopped)frameError=new Error('Pemrosesan video melewati batas waktu. Kurangi durasi atau pilih kualitas lebih ringan.');
         stop();
-      },Math.min((durationMax+15)*1000,Math.max(30000,(video.duration+15)*1000)));
+      },maxWallMs);
+
       const blob=await result;
       if(frameError)throw frameError;
-      if(!blob||blob.size<1024)throw new Error("Hasil video kosong. Coba MP4 H.264 dengan durasi lebih pendek.");
-      if(frameCount<2&&video.duration>0.25)throw new Error("Hasil hanya memiliki satu frame. Proses video dihentikan agar tidak menghasilkan foto diam.");
+      if(!blob||blob.size<1024)throw new Error('Hasil video kosong. Coba MP4 H.264 dengan durasi lebih pendek.');
+      if(frameCount<2&&video.duration>0.25)throw new Error('Hasil hanya memiliki satu frame. Proses dibatalkan agar tidak menghasilkan foto diam.');
       return blob;
-    }catch(e){stop();throw e}
+    }catch(error){stop();throw error;}
     finally{
-      stopped=true;if(safetyTimer)clearTimeout(safetyTimer);cleanupFrameLoop();
-      if(rec&&rec.state!=="inactive"){try{rec.stop()}catch{}}
-      stream?.getTracks().forEach(t=>t.stop());sourceStream?.getTracks().forEach(t=>t.stop());
-      await audioCtx?.close().catch(()=>{});
-      video.pause();video.removeAttribute("src");video.load?.();URL.revokeObjectURL(url);
+      stopped=true;if(safetyTimer)clearTimeout(safetyTimer);clearFrameSchedule();
+      if(rec&&rec.state!=='inactive'){try{rec.stop()}catch{}}
+      stream?.getTracks().forEach(track=>track.stop());
+      sourceStream?.getTracks().forEach(track=>track.stop());
+      try{audioSource?.disconnect();}catch{}
+      await audioCtx?.close?.().catch(()=>{});
+      video.pause();video.removeAttribute('src');video.load?.();URL.revokeObjectURL(url);
     }
   }
   async function processVideoEnhance(file){
@@ -1499,26 +1744,57 @@
     const android=/Android/i.test(navigator.userAgent||'');
     const memory=Number(navigator.deviceMemory)||4;
     const lowMemoryAndroid=android&&memory<=4;
-    // HD uses a 1280-pixel long-side ceiling (up to 1280×720 for 16:9).
-    // On low-memory Android, cap Full HD at HD and lower the capture rate to reduce dropped frames.
     const maxSide=lowMemoryAndroid?Math.min(requested,1280):requested;
     const fps=lowMemoryAndroid?24:30;
     $('mediaStatus').textContent=lowMemoryAndroid
-      ? 'Mode HP ringan aktif · kualitas HD · target 24 fps agar pemrosesan lebih stabil. Jangan pindah tab selama proses…'
-      : 'Mengolah video pada kualitas pilihan · target 30 fps. Jangan pindah tab selama proses…';
-    return await recordVideoCanvas(file,(ctx,v,w,h)=>{
+      ? 'Mode HP ringan aktif · HD · 24 fps target · audio dan frame disinkronkan. Jangan pindah tab selama proses…'
+      : 'Memproses video · frame mengikuti video sumber · audio disinkronkan. Jangan pindah tab selama proses…';
+    return await recordVideoCanvas(file,(ctx,video,w,h)=>{
       ctx.clearRect(0,0,w,h);
       ctx.imageSmoothingEnabled=true;
       ctx.imageSmoothingQuality=lowMemoryAndroid?'medium':'high';
-      ctx.filter=lowMemoryAndroid?'contrast(1.035) saturate(1.02)':'contrast(1.08) saturate(1.04) brightness(1.01)';
-      ctx.drawImage(v,0,0,w,h);
-      ctx.filter='none';
-    },300,{maxSide,fps,upscale:true,alpha:false,videoBitsPerSecond:maxSide<=1280?5000000:10000000});
+      ctx.drawImage(video,0,0,w,h);
+    },300,{maxSide,fps,captureFps:fps,manualCapture:false,upscale:true,alpha:false,wallTimeMultiplier:2.2,videoBitsPerSecond:maxSide<=1280?2400000:5200000});
+  }
+  function refinePersonMatte(maskSource,state,outputWidth,outputHeight,edgeLevel){
+    const scale=Math.min(.5,520/Math.max(outputWidth,outputHeight));
+    const mw=Math.max(96,Math.round(outputWidth*scale)),mh=Math.max(96,Math.round(outputHeight*scale));
+    if(!state.canvas||state.canvas.width!==mw||state.canvas.height!==mh){
+      state.canvas=document.createElement('canvas');state.canvas.width=mw;state.canvas.height=mh;
+      state.ctx=state.canvas.getContext('2d',{willReadFrequently:true});
+      state.current=new Uint8Array(mw*mh);state.horizontal=new Uint8Array(mw*mh);state.filtered=new Uint8Array(mw*mh);state.previous=new Uint8Array(mw*mh);
+      state.ready=false;
+    }
+    const mctx=state.ctx;mctx.clearRect(0,0,mw,mh);mctx.drawImage(maskSource,0,0,mw,mh);
+    const image=mctx.getImageData(0,0,mw,mh),rgba=image.data;
+    const strength=Math.max(0,Math.min(100,Number(edgeLevel)||0))/100;
+    const low=.12+strength*.18,high=.72+strength*.14,span=Math.max(.01,high-low),current=state.current;
+    for(let p=0,i=0;p<current.length;p++,i+=4){
+      // Some MediaPipe builds expose confidence in alpha, others as grayscale RGB.
+      const confidence=Math.min(rgba[i],rgba[i+3])/255;
+      const t=Math.max(0,Math.min(1,(confidence-low)/span));
+      current[p]=Math.round(t*t*(3-2*t)*255);
+    }
+    // Small 3x3 dilation restores thin foreground edges without a costly full-resolution pass.
+    const horizontal=state.horizontal,filtered=state.filtered;
+    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+      const p=y*mw+x;let v=current[p];if(x>0)v=Math.max(v,current[p-1]);if(x+1<mw)v=Math.max(v,current[p+1]);horizontal[p]=v;
+    }
+    for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+      const p=y*mw+x;let v=horizontal[p];if(y>0)v=Math.max(v,horizontal[p-mw]);if(y+1<mh)v=Math.max(v,horizontal[p+mw]);filtered[p]=v;
+    }
+    const previous=state.previous,blend=state.ready ? .10 : 0;
+    for(let p=0,i=0;p<filtered.length;p++,i+=4){
+      const value=Math.round(filtered[p]*(1-blend)+previous[p]*blend);previous[p]=value;
+      rgba[i]=255;rgba[i+1]=255;rgba[i+2]=255;rgba[i+3]=value;
+    }
+    state.ready=true;mctx.putImageData(image,0,0);return state.canvas;
   }
   async function processVideoBackground(file){
-    $('mediaStatus').textContent="Memuat segmentasi video dan menyiapkan frame…";
+    $('mediaStatus').textContent="Memuat segmentasi manusia dan menyiapkan matte…";
     if(file.size>40*1024*1024)throw new Error("Video untuk hapus background maksimal 40 MB agar pemrosesan di HP lebih stabil.");
     let seg=null,processedFrames=0;
+    const matteState={canvas:null,ctx:null,current:null,horizontal:null,filtered:null,previous:null,ready:false};
     try{
       seg=await loadSelfieSegmenter();
       const drawSegmentedFrame=async(ctx,video,w,h)=>{
@@ -1527,23 +1803,28 @@
           const timeout=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Segmentasi satu frame terlalu lama. Coba video lebih pendek atau pilih mode lebih ringan."))}},12000);
           seg.onResults(result=>{
             if(settled)return;settled=true;clearTimeout(timeout);
+            let saved=false;
             try{
-              ctx.save();ctx.clearRect(0,0,w,h);
+              const edge=Number($('bgEdgeRefine')?.value??55);
+              const matte=refinePersonMatte(result.segmentationMask,matteState,w,h,edge);
+              ctx.save();saved=true;ctx.clearRect(0,0,w,h);
               ctx.drawImage(result.image||video,0,0,w,h);
               ctx.globalCompositeOperation="destination-in";
-              ctx.drawImage(result.segmentationMask,0,0,w,h);
+              ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+              ctx.drawImage(matte,0,0,w,h);
               ctx.globalCompositeOperation="destination-over";
               ctx.fillStyle=$('bgColor').value||"#17151b";
               ctx.fillRect(0,0,w,h);
               ctx.restore();processedFrames++;resolve();
-            }catch(e){ctx.restore();reject(e)}
+            }catch(e){if(saved)ctx.restore();reject(e)}
           });
           Promise.resolve(seg.send({image:video})).catch(error=>{if(!settled){settled=true;clearTimeout(timeout);reject(error)}});
         });
       };
-      const blob=await recordVideoCanvas(file,drawSegmentedFrame,60,{maxSide:960,fps:15,upscale:false});
-      if(processedFrames<2)throw new Error("Video hanya menghasilkan satu frame yang diproses. Hasil diam dibatalkan; coba video MP4 yang lebih pendek.");
-      $('mediaStatus').textContent="Selesai · "+processedFrames+" frame diproses · audio asli diteruskan jika didukung browser.";
+      const lowMemoryAndroid=/Android/i.test(navigator.userAgent||'')&&(Number(navigator.deviceMemory)||4)<=4;
+      const blob=await recordVideoCanvas(file,drawSegmentedFrame,60,{maxSide:lowMemoryAndroid?720:960,fps:15,manualCapture:true,upscale:false,pauseDuringFrame:true,wallTimeMultiplier:9,videoBitsPerSecond:lowMemoryAndroid?1800000:3000000});
+      if(processedFrames<2)throw new Error("Video hanya menghasilkan satu frame yang diproses. Hasil diam dibatalkan; coba MP4 yang lebih pendek.");
+      $('mediaStatus').textContent="Selesai · "+processedFrames+" frame diproses · matte distabilkan dan tepi dirapikan. Periksa rambut/gerakan cepat pada hasil.";
       return blob;
     }finally{await seg?.close?.()}
   }
