@@ -431,7 +431,7 @@
         </div>
       `:`
         <div class="form-row" style="margin-top:14px"><div class="field"><label for="hdScale">Skala output foto</label><select id="hdScale"><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4× (berat)</option></select></div><div class="field"><label for="hdSharp">Ketajaman</label><input id="hdSharp" type="range" min="0" max="100" value="35"><span id="hdSharpLabel" class="field-help">35%</span></div></div>
-        <div class="field"><label for="hdVideoQuality">Kualitas video</label><select id="hdVideoQuality"><option value="720">720p</option><option value="1080" selected>1080p (lebih berat)</option></select></div>
+        <div class="field"><label for="hdVideoQuality">Kualitas video</label><select id="hdVideoQuality"><option value="1280">HD</option><option value="1920" selected>Full HD (lebih berat)</option></select><span class="field-help">Pada HP dengan memori terbatas, Full HD otomatis diproses pada mode HD agar lebih stabil. Hasil akhir mengikuti resolusi dan rasio video sumber.</span></div>
       `}
       <button class="plain-btn" id="mediaProcess" type="button" disabled>${bg?"REMOVE VIDEO BACKGROUND":"ENHANCE MEDIA"} ↗</button>
       <div id="mediaStatus" class="field-help" style="margin-top:10px">File belum diproses.</div>
@@ -587,20 +587,44 @@
     async function loadLamaRuntime(){
       if(lamaRuntimePromise)return lamaRuntimePromise;
       lamaRuntimePromise=(async()=>{
-        const candidates=['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/+esm','https://esm.sh/onnxruntime-web@1.30.0?bundle'];let ort=null,last=null;
-        for(const url of candidates){try{ort=await import(url);if(ort?.InferenceSession&&ort?.Tensor)break;ort=null}catch(e){last=e;console.warn('ONNX Runtime import fallback',url,e)}}
-        if(!ort)throw new Error('ONNX Runtime Web gagal dimuat. '+(last?.message||''));
-        if(ort.env?.wasm){ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/';ort.env.wasm.numThreads=1;}
-        const modelUrl='https://huggingface.co/othytenk/lama-int4-int8/resolve/main/lama_int4_int8_r4.onnx';
-        status('Mengunduh AI LaMa · sekitar 37 MB, hanya sekali…');
-        const response=await fetch(modelUrl,{cache:'force-cache'});if(!response.ok)throw new Error('Model LaMa tidak bisa diunduh (HTTP '+response.status+').');
+        status('Menyiapkan ONNX Runtime untuk AI LaMa…');
+        await loadScriptOnce('/api/media-assets/piper-ort/ort.min.js','ort');
+        const ort=window.ort;
+        if(!ort?.InferenceSession||!ort?.Tensor)throw new Error('ONNX Runtime tidak tersedia setelah dimuat melalui Worker.');
+        if(ort.env?.wasm){ort.env.wasm.wasmPaths='/api/media-assets/piper-ort/';ort.env.wasm.numThreads=1;}
+        const modelUrls=[
+          '/api/media-assets/lama/model',
+          'https://huggingface.co/othytenk/lama-int4-int8/resolve/main/lama_int4_int8_r4.onnx',
+          'https://hf-mirror.com/othytenk/lama-int4-int8/resolve/main/lama_int4_int8_r4.onnx'
+        ];
+        let response=null;
+        const modelFailures=[];
+        for(const url of modelUrls){
+          try{
+            status('Mengunduh AI LaMa · model sekitar 37 MB…');
+            const candidate=await fetch(url,{cache:'force-cache',credentials:url.startsWith('/')?'same-origin':'omit'});
+            if(!candidate.ok){
+              let detail='HTTP '+candidate.status;
+              try{const payload=await candidate.clone().json();detail+=' · '+[payload.error,payload.detail].filter(Boolean).join(' · ')}catch{}
+              throw new Error(detail);
+            }
+            const type=candidate.headers.get('content-type')||'';
+            if(type.includes('text/html'))throw new Error('Server mengembalikan HTML, bukan file model. Pastikan index.html dan worker.js versi yang sama sudah di-deploy.');
+            response=candidate;break;
+          }catch(e){modelFailures.push(new URL(url,location.href).hostname+': '+(e?.message||'fetch failed'));console.warn('LaMa model source failed:',url,e)}
+        }
+        if(!response)throw new Error('Gagal mengambil model LaMa setelah mencoba proxy Worker dan mirror. Periksa deployment Worker serta jaringan/DNS. Detail: '+(modelFailures.join(' | ')||'Failed to fetch'));
         let buffer;
-        if(response.body?.getReader){const reader=response.body.getReader(),chunks=[];let loaded=0,total=Number(response.headers.get('content-length'))||0;while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.byteLength;status(total?`Mengunduh AI LaMa · ${Math.round(loaded/total*100)}%`:`Mengunduh AI LaMa · ${(loaded/1048576).toFixed(1)} MB`)}const joined=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength}buffer=joined.buffer;}
-        else buffer=await response.arrayBuffer();
+        if(response.body?.getReader){
+          const reader=response.body.getReader(),chunks=[];let loaded=0,total=Number(response.headers.get('content-length'))||0;
+          while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.byteLength;status(total?'Mengunduh AI LaMa · '+Math.round(loaded/total*100)+'%':'Mengunduh AI LaMa · '+(loaded/1048576).toFixed(1)+' MB')}
+          const joined=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength}buffer=joined.buffer;
+        }else buffer=await response.arrayBuffer();
+        if(!buffer||buffer.byteLength<1000000)throw new Error('File model LaMa kosong atau tidak lengkap.');
         status('Menyiapkan model AI LaMa…');
         const options={extra:{session:{disable_quant_qdq:'1'}}};
         let session;
-        if(navigator.gpu){try{session=await ort.InferenceSession.create(buffer,{...options,executionProviders:['webgpu']})}catch(e){console.warn('LaMa WebGPU unavailable; retry WASM',e)}}
+        if(navigator.gpu){try{session=await ort.InferenceSession.create(buffer,{...options,executionProviders:['webgpu']})}catch(e){console.warn('LaMa WebGPU tidak tersedia; mencoba WASM:',e)}}
         if(!session)session=await ort.InferenceSession.create(buffer,{...options,executionProviders:['wasm']});
         return{ort,session};
       })();
@@ -912,8 +936,8 @@
   // RFHT local Piper browser engine. This loads the Indonesian Q8 ONNX model directly,
   // bypassing the old wrapper voice-map that did not include id_ID-news_tts-medium.
   let rfhtPiperEnginePromise=null,rfhtPiperEngine=null;
-  const RFHT_PIPER_MODEL_BASE="https://huggingface.co/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/";
-  const RFHT_PIPER_CACHE="rfht-piper-indonesia-q8-v14";
+  const RFHT_PIPER_MODEL_BASE="/api/media-assets/piper/";
+  const RFHT_PIPER_CACHE="rfht-piper-indonesia-q8-v16";
   async function loadRfhtPiperEngine(onProgress=()=>{}){
     if(rfhtPiperEngine)return rfhtPiperEngine;
     if(rfhtPiperEnginePromise)return rfhtPiperEnginePromise;
@@ -927,19 +951,23 @@
         throw new Error("Dependency "+id+" gagal dimuat. "+(last?.message||"Periksa koneksi."));
       };
       await loadClassicScript([
+        "/api/media-assets/piper-ort/ort.min.js",
         "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js",
         "https://unpkg.com/onnxruntime-web@1.31.1/dist/ort.min.js"
       ],"ort",()=>!!window.ort?.InferenceSession);
       const ortBases=[
+        "/api/media-assets/piper-ort/",
         "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/",
         "https://unpkg.com/onnxruntime-web@1.31.1/dist/"
       ];
       window.ort.env.wasm.numThreads=1;
       await loadClassicScript([
+        "/api/media-assets/piper-wasm/piper_phonemize.js",
         "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js",
         "https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js"
       ],"createPiperPhonemize",()=>typeof window.createPiperPhonemize==="function");
       const phonemeBases=[
+        "/api/media-assets/piper-wasm/",
         "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/",
         "https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/"
       ];
@@ -967,14 +995,31 @@
         }
       };
       const fetchAsset=async(file,label)=>{
-        const url=RFHT_PIPER_MODEL_BASE+file;
+        const kind=file.endsWith(".json")?"config":"model";
+        const urls=[
+          RFHT_PIPER_MODEL_BASE+kind,
+          "https://huggingface.co/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/"+file,
+          "https://hf-mirror.com/okasi/piper-indonesian-news-tts-onnx-q8/resolve/main/"+file
+        ];
+        let response=null,cacheKey=urls[0];
+        const failures=[];
         if(window.caches){
-          try{const cache=await caches.open(RFHT_PIPER_CACHE),hit=await cache.match(url);if(hit){onProgress(label+" sudah tersimpan di cache browser.");return await hit.arrayBuffer()}}catch(e){console.warn("TTS cache read unavailable",e)}
+          try{const cache=await caches.open(RFHT_PIPER_CACHE),hit=await cache.match(cacheKey);if(hit){onProgress(label+" sudah tersimpan di cache browser.");return await hit.arrayBuffer()}}catch(e){console.warn("TTS cache read unavailable",e)}
         }
-        let response;
-        try{response=await fetch(url,{mode:"cors",cache:"force-cache",credentials:"omit"})}
-        catch(e){throw new Error("Gagal menghubungi Hugging Face untuk "+label+". Periksa koneksi atau DNS, lalu coba lagi. Detail: "+(e?.message||"Failed to fetch"))}
-        if(!response.ok)throw new Error("Unduhan "+label+" gagal (HTTP "+response.status+").");
+        for(const url of urls){
+          try{
+            const candidate=await fetch(url,{mode:"cors",cache:"force-cache",credentials:url.startsWith("/")?"same-origin":"omit"});
+            if(!candidate.ok){
+              let detail="HTTP "+candidate.status;
+              try{const payload=await candidate.clone().json();detail+=" · "+[payload.error,payload.detail].filter(Boolean).join(" · ")}catch{}
+              throw new Error(detail);
+            }
+            const contentType=candidate.headers.get("content-type")||"";
+            if(contentType.includes("text/html"))throw new Error("Server mengembalikan HTML, bukan aset model. Pastikan index.html dan worker.js versi yang sama sudah di-deploy.");
+            response=candidate;cacheKey=url;break;
+          }catch(e){failures.push(new URL(url,location.href).hostname+": "+(e?.message||"fetch failed"));console.warn("TTS asset source failed:",url,e)}
+        }
+        if(!response)throw new Error("Gagal mengambil "+label+" setelah mencoba proxy Worker, Hugging Face, dan mirror. Periksa status deployment Worker dan jaringan/DNS. Detail: "+(failures.join(" | ")||"Failed to fetch"));
         const cacheCopy=response.clone();
         let buffer;
         if(response.body?.getReader){
@@ -983,7 +1028,7 @@
           const joined=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.byteLength}buffer=joined.buffer;
         }else buffer=await response.arrayBuffer();
         if(!buffer||!buffer.byteLength)throw new Error("File "+label+" kosong.");
-        if(window.caches){try{const cache=await caches.open(RFHT_PIPER_CACHE);await cache.put(url,cacheCopy)}catch(e){console.warn("TTS asset cache write skipped",e)}}
+        if(window.caches){try{const cache=await caches.open(RFHT_PIPER_CACHE);await cache.put(cacheKey,cacheCopy)}catch(e){console.warn("TTS asset cache write skipped",e)}}
         return buffer;
       };
       onProgress("Mengunduh konfigurasi suara Indonesia…");
@@ -1346,6 +1391,8 @@
     const maxSide=Math.max(360,Number(options.maxSide)||Number($('hdVideoQuality')?.value)||1080);
     const fps=Math.max(8,Math.min(30,Number(options.fps)||24));
     const {video,canvas,url}=await videoToCanvas(file,maxSide,options.upscale!==false);
+    const canvasCtx=canvas.getContext('2d',{alpha:options.alpha!==false,desynchronized:true});
+    if(!canvasCtx)throw new Error('Canvas video tidak dapat dibuat pada perangkat ini.');
     let stream=null,sourceStream=null,audioCtx=null,rec=null,stopped=false,playbackEnded=false,frameError=null,frameCount=0;
     let frameBusy=false,frameCallback=null,frameTimer=null,safetyTimer=null;
     let resolveResult,rejectResult;
@@ -1366,7 +1413,7 @@
       if(stopped||frameBusy||video.readyState<2)return;
       frameBusy=true;
       try{
-        await drawFrame(canvas.getContext("2d"),video,canvas.width,canvas.height);
+        await drawFrame(canvasCtx,video,canvas.width,canvas.height);
         frameCount++;
         const track=stream?.getVideoTracks?.()[0];
         if(track&&typeof track.requestFrame==='function')track.requestFrame();
@@ -1402,7 +1449,9 @@
       if(frameError)throw frameError;
       stream=canvas.captureStream(fps);
       const mime=["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-      rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+      const recorderOptions={videoBitsPerSecond:Number(options.videoBitsPerSecond)|| (canvas.width>=1280?6500000:3800000),audioBitsPerSecond:128000};
+      if(mime)recorderOptions.mimeType=mime;
+      rec=new MediaRecorder(stream,recorderOptions);
       const chunks=[];
       rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
       rec.onerror=()=>rejectResult(new Error("Perekam video gagal. Coba resolusi atau durasi yang lebih kecil."));
@@ -1445,7 +1494,27 @@
       video.pause();video.removeAttribute("src");video.load?.();URL.revokeObjectURL(url);
     }
   }
-  async function processVideoEnhance(file){$('mediaStatus').textContent="Merekam hasil upscale video secara real-time. Jangan pindah tab selama proses…";return await recordVideoCanvas(file,(ctx,v,w,h)=>{ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.filter="contrast(1.08) saturate(1.04) brightness(1.01)";ctx.drawImage(v,0,0,w,h);ctx.filter="none"},300)}
+  async function processVideoEnhance(file){
+    const requested=Math.max(720,Number($('hdVideoQuality')?.value)||1920);
+    const android=/Android/i.test(navigator.userAgent||'');
+    const memory=Number(navigator.deviceMemory)||4;
+    const lowMemoryAndroid=android&&memory<=4;
+    // HD uses a 1280-pixel long-side ceiling (up to 1280×720 for 16:9).
+    // On low-memory Android, cap Full HD at HD and lower the capture rate to reduce dropped frames.
+    const maxSide=lowMemoryAndroid?Math.min(requested,1280):requested;
+    const fps=lowMemoryAndroid?24:30;
+    $('mediaStatus').textContent=lowMemoryAndroid
+      ? 'Mode HP ringan aktif · kualitas HD · target 24 fps agar pemrosesan lebih stabil. Jangan pindah tab selama proses…'
+      : 'Mengolah video pada kualitas pilihan · target 30 fps. Jangan pindah tab selama proses…';
+    return await recordVideoCanvas(file,(ctx,v,w,h)=>{
+      ctx.clearRect(0,0,w,h);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality=lowMemoryAndroid?'medium':'high';
+      ctx.filter=lowMemoryAndroid?'contrast(1.035) saturate(1.02)':'contrast(1.08) saturate(1.04) brightness(1.01)';
+      ctx.drawImage(v,0,0,w,h);
+      ctx.filter='none';
+    },300,{maxSide,fps,upscale:true,alpha:false,videoBitsPerSecond:maxSide<=1280?5000000:10000000});
+  }
   async function processVideoBackground(file){
     $('mediaStatus').textContent="Memuat segmentasi video dan menyiapkan frame…";
     if(file.size>40*1024*1024)throw new Error("Video untuk hapus background maksimal 40 MB agar pemrosesan di HP lebih stabil.");

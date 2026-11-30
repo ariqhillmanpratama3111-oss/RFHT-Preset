@@ -157,3 +157,8 @@ The Summary Activity template has an editable profile name and profile photo. Bo
 
 Route matching is approximate and depends on the completeness of mapped pedestrian ways in the selected area. It does not create GPS data or prove that an activity happened. The map-matching proxy is available at `POST /api/route-match`; it validates 2–90 coordinates and applies a small per-IP request delay. It uses the public Valhalla demo service with an identifying `X-Client-Id`; the demo has a fair-use policy and may rate-limit requests. For a high-traffic public deployment, use a properly provisioned/self-hosted routing service rather than relying on the shared demo server.
 
+
+## Video quality labels (v17)
+The media quality selector is labeled **HD** and **Full HD (lebih berat)**. On low-memory Android, the app automatically uses the HD processing profile for stability. Output dimensions follow source resolution/aspect ratio; this is browser-based enhancement, not AI detail reconstruction.
+
+If an AI model download still fails, RFHT now reports the proxy/upstream status and host failures when the server returns diagnostic JSON. A successful static build does not guarantee the user's carrier/DNS or upstream model host will be reachable; deploy the matching `index.html` and `worker.js` together before testing.
