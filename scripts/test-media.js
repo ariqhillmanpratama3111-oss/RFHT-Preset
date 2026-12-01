@@ -78,7 +78,31 @@ async function main() {
   assert(recorderBody.includes('if(manualCapture&&track&&typeof track.requestFrame===\'function\')'),
     'requestFrame must only be used for the explicit manual capture mode.');
 
-  console.log('Media regression tests passed: matte refinement boundaries, PCM WAV assembly, and HD/manual capture separation.');
+  // Low-memory Android must be detected before the Piper ONNX runtime is loaded.
+  const guardFn = extractBetween(html, '  function isLowMemoryAndroidForPiper(){', '  const RFHT_PIPER_MODEL_BASE=');
+  const guardContext = { navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 11)', deviceMemory: 2, hardwareConcurrency: 4 } };
+  vm.runInNewContext(guardFn + ';', guardContext);
+  assert.strictEqual(vm.runInNewContext('isLowMemoryAndroidForPiper()', guardContext), true, '2 GB Android profile should use safe TTS mode.');
+  guardContext.navigator.deviceMemory = 8;
+  guardContext.navigator.hardwareConcurrency = 8;
+  assert.strictEqual(vm.runInNewContext('isLowMemoryAndroidForPiper()', guardContext), false, 'Android with reported 8 GB memory and 8 cores should retain Piper neural mode.');
+  guardContext.navigator.hardwareConcurrency = 4;
+  assert.strictEqual(vm.runInNewContext('isLowMemoryAndroidForPiper()', guardContext), true, 'A four-core Android device should use safe TTS mode.');
+  guardContext.navigator.deviceMemory = 0;
+  assert.strictEqual(vm.runInNewContext('isLowMemoryAndroidForPiper()', guardContext), true, 'Unknown Android memory should default to safe mode.');
+  assert(html.includes('speechSynthesis.speak(utterance)'), 'Device voice fallback must be wired to Speech Synthesis.');
+  assert(html.includes('const maxPixels=reportedMemory>=8?10000000:reportedMemory>=4?7000000:3500000'), 'Adaptive photo pixel budget must remain present.');
+  assert(html.includes('Math.round(sourceW*1.5)') && html.includes("imageSmoothingQuality='high'"), 'Photo upscaling must keep the supplied progressive 1.5x Canvas pipeline.');
+  assert(html.includes('durationLimit=requested>=3840?75:'), '4K duration safeguard is missing.');
+  assert(html.includes('const maxSide=requested'), 'The selected output resolution must not be silently capped.');
+  assert(html.includes('const k=upscale?maxSide/Math.max(video.videoWidth,video.videoHeight)'), 'Video output must scale to the selected long-edge target.');
+  assert(html.includes('can4k') && html.includes('maxTexture>=4096'), '4K must be gated by basic browser/device capability signals.');
+  assert(html.includes('videoBitsPerSecond:bitrate'), 'Video output bitrate must follow the selected resolution.');
+  assert(html.includes('manualCapture:false,upscale:true'), 'HD must use the timed canvas capture path, not AI manual frame capture.');
+  assert(html.includes('value=\"3840\"') && html.includes('4K · perangkat yang mendukung'), '4K selector is missing.');
+  assert(html.includes('video/mp4;codecs=avc1.42E01E,mp4a.40.2') && html.includes('video/webm;codecs=vp8,opus'), 'Video recorder should prefer supported H.264/MP4 and retain WebM fallback.');
+  assert(html.includes("videoMime==='video/mp4'?'mp4':'webm'"), 'The download extension must follow the actual recorder MIME type.');
+  console.log('Media regression tests passed: matte boundaries, WAV header, low-memory TTS gating, device voice fallback, and HD capture safeguards.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
