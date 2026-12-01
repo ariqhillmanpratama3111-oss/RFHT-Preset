@@ -1,0 +1,5 @@
+FROM ghcr.io/k4yt3x/video2x:6.4.0
+RUN pacman -Sy --noconfirm curl jq vulkan-tools && pacman -Scc --noconfirm
+COPY runner/video2x-worker.sh /usr/local/bin/video2x-worker.sh
+RUN chmod 0755 /usr/local/bin/video2x-worker.sh
+ENTRYPOINT ["/bin/bash", "/usr/local/bin/video2x-worker.sh"]

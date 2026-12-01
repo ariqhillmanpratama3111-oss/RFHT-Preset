@@ -1,0 +1,4 @@
+services:
+  video2x-worker:
+    devices:
+      - /dev/dri:/dev/dri

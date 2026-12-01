@@ -1,0 +1,119 @@
+services:
+  media-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      RFHT_MEDIA_API_TOKEN: ${RFHT_MEDIA_API_TOKEN:?Set RFHT_MEDIA_API_TOKEN in .env}
+      RFHT_MEDIA_DATA: /data
+      REMOTION_API_URL: http://remotion-renderer:3001
+      RFHT_MAX_MOTION_AUDIO_BYTES: ${RFHT_MAX_MOTION_AUDIO_BYTES:-52428800}
+      RFHT_MOTION_PER_IP_PER_HOUR: ${RFHT_MOTION_PER_IP_PER_HOUR:-3}
+      RFHT_MOTION_GLOBAL_PER_HOUR: ${RFHT_MOTION_GLOBAL_PER_HOUR:-12}
+      RFHT_REMOTION_MAX_ACTIVE_JOBS: ${RFHT_REMOTION_MAX_ACTIVE_JOBS:-3}
+      VOICEBOX_API_URL: http://voicebox:17493
+      VOICEBOX_MODEL: ${VOICEBOX_MODEL:-qwen}
+      VOICEBOX_DEFAULT_VOICE: ${VOICEBOX_DEFAULT_VOICE:-}
+      RFHT_MAX_UPLOAD_BYTES: ${RFHT_MAX_UPLOAD_BYTES:-83886080}
+      RFHT_MAX_VIDEO_SECONDS: ${RFHT_MAX_VIDEO_SECONDS:-120}
+      RFHT_MAX_VIDEO_FRAMES: ${RFHT_MAX_VIDEO_FRAMES:-7200}
+      RFHT_MAX_IMAGE_PIXELS: ${RFHT_MAX_IMAGE_PIXELS:-40000000}
+      RFHT_MAX_PHOTO_OUTPUT_PIXELS: ${RFHT_MAX_PHOTO_OUTPUT_PIXELS:-40000000}
+      RFHT_MAX_ACTIVE_JOBS: ${RFHT_MAX_ACTIVE_JOBS:-2}
+      RFHT_JOBS_PER_IP_PER_HOUR: ${RFHT_JOBS_PER_IP_PER_HOUR:-5}
+      RFHT_TTS_PER_IP_PER_HOUR: ${RFHT_TTS_PER_IP_PER_HOUR:-15}
+      RFHT_TTS_GLOBAL_PER_HOUR: ${RFHT_TTS_GLOBAL_PER_HOUR:-60}
+      RFHT_JOB_RETENTION_HOURS: ${RFHT_JOB_RETENTION_HOURS:-24}
+    volumes:
+      - media-data:/data
+      - u2net-cache:/home/rfht/.u2net
+    expose:
+      - "8088"
+    networks:
+      - rfht-private
+
+
+  remotion-renderer:
+    profiles: ["motion"]
+    build:
+      context: ./remotion-renderer
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      RFHT_MEDIA_API_TOKEN: ${RFHT_MEDIA_API_TOKEN:?Set RFHT_MEDIA_API_TOKEN in .env}
+      RFHT_MEDIA_DATA: /data
+      REMOTION_CONCURRENCY: ${REMOTION_CONCURRENCY:-1}
+      REMOTION_MAX_DURATION: ${REMOTION_MAX_DURATION:-60}
+    volumes:
+      - media-data:/data
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    depends_on:
+      - media-api
+    networks:
+      - rfht-private
+
+  video2x-worker:
+    profiles: ["video2x"]
+    build:
+      context: .
+      dockerfile: Dockerfile.video2x-worker
+    restart: unless-stopped
+    environment:
+      RFHT_MEDIA_INTERNAL_URL: http://media-api:8088
+      RFHT_MEDIA_API_TOKEN: ${RFHT_MEDIA_API_TOKEN:?Set RFHT_MEDIA_API_TOKEN in .env}
+    volumes:
+      - media-data:/data
+    depends_on:
+      - media-api
+    networks:
+      - rfht-private
+
+  voicebox:
+    profiles: ["voicebox"]
+    build:
+      context: ./vendor/voicebox
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    volumes:
+      - voicebox-data:/app/data
+      - voicebox-models:/home/voicebox/.cache/huggingface
+    environment:
+      LOG_LEVEL: info
+      NUMBA_CACHE_DIR: /tmp/numba_cache
+    expose:
+      - "17493"
+    # Admin UI is bound to host loopback only; never expose Voicebox directly.
+    ports:
+      - "127.0.0.1:17600:17493"
+    networks:
+      - rfht-private
+
+  cloudflared:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN for Cloudflare Tunnel}
+    depends_on:
+      - media-api
+    networks:
+      - rfht-private
+
+volumes:
+  media-data:
+  u2net-cache:
+  voicebox-data:
+  voicebox-models:
+
+networks:
+  rfht-private:
+    driver: bridge
