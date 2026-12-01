@@ -1,5 +1,12 @@
 {
   "name": "rfht-preset",
   "main": "worker.js",
-  "compatibility_date": "2026-11-29"
+  "compatibility_date": "2026-11-29",
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "TTS_CLOUD_ENABLED": "false",
+    "TTS_CLOUD_GATEWAY_ID": "default"
+  }
 }
