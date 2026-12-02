@@ -8,5 +8,15 @@
   "vars": {
     "TTS_CLOUD_ENABLED": "false",
     "TTS_CLOUD_GATEWAY_ID": "default"
+  },
+  // Cron untuk menyelesaikan/refund pesanan Nokos yang kedaluwarsa saat halaman ditutup.
+  "triggers": {
+    "crons": ["*/5 * * * *"]
   }
+  // Nokos membutuhkan database D1. Setelah `npx wrangler d1 create rfht-nokos`,
+  // hapus tanda komentar blok di bawah dan isi database_id dari output perintah itu:
+  // ,"d1_databases": [
+  //   { "binding": "DB", "database_name": "rfht-nokos", "database_id": "‎fe8a10bb-dc98-44ba-a01c-4f50846a768e
+" }
+  // ]
 }

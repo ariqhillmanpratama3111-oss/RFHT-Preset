@@ -37,3 +37,12 @@ The FastAPI adapter, worker wrapper, and integration glue in `media-server/` are
 - Official license: https://github.com/remotion-dev/remotion/blob/main/LICENSE.md
 - Official pricing: https://www.remotion.dev/docs/license/pricing
 
+
+
+## QRCode for JavaScript (embedded in index.html)
+
+Copyright (c) 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php), taken from qrcode-terminal 0.12.0. Used to draw QRIS payment codes in the browser. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+## otpku (reference)
+
+The sms-virtuals API request shapes used by `nokos.js` were learned from github.com/ChandraGO/otpku, used with the author's permission. No otpku source code is included.

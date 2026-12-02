@@ -66,7 +66,22 @@ npm run dev
    npx wrangler secret put TEMPMAIL_API_KEY
    ```
 
-   Key hanya dipakai di Worker (`/api/mail/*`). Tool Nokos membuka situs layanan di `RFHT_CONFIG.services.nokos`, dan Top Up Center mengirim pesanan ke WhatsApp admin (`RFHT_CONFIG.services.adminWhatsapp`).
+   Key hanya dipakai di Worker (`/api/mail/*`). Top Up Center mengirim pesanan ke WhatsApp admin (`RFHT_CONFIG.services.adminWhatsapp`).
+
+   **Nokos (nomor virtual)** berjalan di Worker (`nokos.js`) dengan database D1 dan pembayaran QRIS Force Pay:
+
+   ```bash
+   npx wrangler d1 create rfht-nokos                       # salin database_id dari output
+   # buka wrangler.jsonc, aktifkan blok d1_databases, isi database_id
+   npx wrangler d1 execute rfht-nokos --remote --file=schema.sql
+   npx wrangler secret put SECRET                          # string acak panjang
+   npx wrangler secret put SMSV_API_KEY                    # key provider sms-virtuals
+   npx wrangler secret put FORCEPAY_API_KEY                # key Force Pay (berawalan force-)
+   npx wrangler secret put FORCEPAY_BASE                   # alamat panel Force Pay, mis. https://domain-forcepay-anda.com
+   npx wrangler secret put FORCEPAY_WEBSITE_URL            # domain RFHT yang didaftarkan di Force Pay, mis. https://rfht.example.com
+   ```
+
+   Di panel member Force Pay, buka menu **API / IP**, isi kolom "URL / Domain website" dengan domain RFHT, biarkan IP VPS kosong, lalu Simpan. Pastikan akun Force Pay berada di **Mode Real** (Mode Sandbox ditolak oleh Nokos supaya tidak ada saldo palsu). Force Pay tidak punya webhook, jadi pelunasan dicek lewat polling dari halaman, dari pemuatan akun berikutnya, dan dari cron 5 menit. Harga jual diatur lewat variabel opsional `NOKOS_*` (lihat `.dev.vars.example`); periksa `NOKOS_COST_PER_UNIT_IDR` dan pajak sesuai akun provider kamu sebelum dibuka ke publik. Cron yang sama me-refund pesanan yang kedaluwarsa.
 
 6. Untuk menghubungkan server media, atur Worker variable `RFHT_MEDIA_API_URL` ke hostname HTTPS dari Cloudflare Tunnel, lalu simpan token yang sama dengan `.env` media server sebagai Worker Secret:
 
