@@ -37,6 +37,11 @@ for (const tool of tools) {
 }
 for (const id of ['temp-mail', 'nokos', 'topup']) if (!toolIds.has(id)) throw new Error(`New tool is missing from the catalog: ${id}`);
 for (const token of ['tempMailView', 'setupTempMail', 'nokosView', 'topupView', 'setupTopup']) if (!html.includes(token)) throw new Error(`New tool UI token missing: ${token}`);
+const nokosSrc = fs.readFileSync('nokos.js', 'utf8');
+for (const token of ['handleNokos', 'sweepNokos', 'FORCEPAY_API_KEY', 'FORCEPAY_BASE', 'SMSV_API_KEY', "changes() > 0"]) if (!nokosSrc.includes(token)) throw new Error(`Nokos backend token missing: ${token}`);
+if (!worker.includes('/api/nokos/') || !worker.includes('sweepNokos') || !worker.includes('import("./nokos.js")')) throw new Error('Worker is not wired to the Nokos backend.');
+if (!fs.readFileSync('schema.sql', 'utf8').includes('CREATE TABLE IF NOT EXISTS ledger')) throw new Error('schema.sql is incomplete.');
+if (!html.includes('RFHTQR') || !html.includes('setupNokos')) throw new Error('Nokos UI or QR encoder is missing.');
 for (const token of ['handleTempMail', 'TEMPMAIL_API_KEY', '/api/mail/']) if (!worker.includes(token)) throw new Error(`Email Generator Worker token missing: ${token}`);
 if (!toolIds.has('auto-clipping') || !html.includes('autoClippingView') || !html.toLowerCase().includes('custom reference template')) throw new Error('Auto Clipping roadmap page is incomplete.');
 for (const token of ['songMode', 'songArtist', 'sourcePageResult', 'relatedLinks', 'TAHAP PENGEMBANGAN']) if (!html.includes(token)) throw new Error(`AM Finder/readiness UI token missing: ${token}`);
